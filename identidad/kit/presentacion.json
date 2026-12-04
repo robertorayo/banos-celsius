@@ -1,0 +1,32 @@
+{
+  "brand": "Baños Celsius",
+  "tagline": "de 4 a 90 grados",
+  "brief": "Baño de vapor y sauna de barrio en Valencia (negocio ficticio para portfolio). Circuito de agua caliente a 42 °C, fría a 4 °C y sauna a 90 °C, con masajes, bonos y tarjetas regalo. Debe sentirse cálido y sereno, lejos de los tópicos de spa.",
+  "adjectives": ["cálido", "sereno", "de barrio", "mediterráneo"],
+  "criteria": "Distinto de los spas de loto y hojas, reconocible a 16 px, funciona a una tinta y en negativo, sin parecido con la marca de bebidas Celsius.",
+  "industry": "wellness",
+  "mockups": ["signage", "website", "payment-card", "tote", "social", "favicon-tab"],
+  "nav": ["Circuito", "Reservar", "Bonos"],
+  "brand_color": "#A4472A",
+  "greyscale": false,
+  "designer": "Roberto",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Línea de flotación",
+      "symbol": "simbolo-dos-tintas.svg",
+      "lockup": "horizontal-dos-tintas.svg",
+      "symbol_on_tile": "simbolo-negativo.svg",
+      "lockup_on_dark": "horizontal-negativo.svg",
+      "tile_color": "#231F1C",
+      "idea": "El símbolo de grado medio sumergido: arriba el calor, abajo el agua.",
+      "rationale": [
+        "Terracota arriba (calor) y verde azulado abajo (agua fría): la temperatura en dos colores",
+        "Se reconoce a 16 px gracias a una versión pequeña con aro más grueso",
+        "La línea del agua puede moverse con el scroll en la landing"
+      ]
+    }
+  ],
+  "recommendation": "Línea de flotación: simple, propio del sector sin caer en tópicos y preparado para animarse en la web.",
+  "next_steps": ["Bocetos de la landing con esta identidad", "Pasar el logotipo a trazos con una fuente libre", "Programar la web"]
+}

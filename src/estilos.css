@@ -1,0 +1,291 @@
+:root {
+  --color-terracota: #A4472A;
+  --color-agua: #2C6E6A;
+  --color-vapor: #E6DED2;
+  --color-bruma: #EADFD5;
+  --color-neblina: #F4EEE4;
+  --color-tinta: #231F1C;
+
+  --fuente-serif: Georgia, "Times New Roman", serif;
+  --fuente-texto: system-ui, "Segoe UI", sans-serif;
+
+  --espacio-sm: 12px;
+  --espacio-md: 24px;
+  --espacio-lg: clamp(24px, 4vw, 56px);
+
+  --alto-barra: 68px;
+  /* Altura de la línea de flotación en la portada, como en el logo. */
+  --linea-agua: 58%;
+  --alto-vapor: 70svh;
+}
+
+/* Registrada para que el cambio de color del termómetro se pueda animar con transition. */
+@property --color-escala { syntax: '<color>'; inherits: true; initial-value: #F4EEE4; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { scroll-behavior: smooth; scroll-padding-top: var(--alto-barra); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  font-family: var(--fuente-texto);
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--color-tinta);
+  background: var(--color-neblina);
+}
+
+h1, h2, h3 { font-family: var(--fuente-serif); font-weight: 400; line-height: 1.05; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--color-terracota); outline-offset: 3px; }
+
+.solo-lectores {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+.saltar {
+  position: fixed; top: 8px; left: 8px; z-index: 20;
+  padding: 10px 16px; background: var(--color-tinta); color: var(--color-neblina);
+  translate: 0 -200%;
+}
+.saltar:focus { translate: 0 0; }
+
+/* Botones */
+.boton {
+  display: inline-block; padding: 16px 26px; border: 1.5px solid transparent;
+  font: 600 15px var(--fuente-texto); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color 250ms ease-out, color 250ms ease-out;
+}
+.boton-claro { background: var(--color-neblina); color: var(--color-tinta); }
+.boton-claro:hover { background: #fff; }
+.boton-oscuro { background: var(--color-tinta); color: var(--color-neblina); }
+.boton-oscuro:hover { background: var(--color-terracota); }
+.boton-borde { padding: 9px 18px; border-color: var(--color-tinta); color: var(--color-tinta); }
+.boton-borde:hover { background: var(--color-tinta); color: var(--color-neblina); }
+
+/* Barra superior: fondo translúcido para no perder contraste sobre la portada ni sobre las bandas */
+.barra {
+  position: fixed; inset: 0 0 auto; z-index: 10; height: var(--alto-barra);
+  display: flex; align-items: center; gap: 28px; padding: 0 var(--espacio-lg);
+  background: #F4EEE4d9; backdrop-filter: blur(12px);
+  font-size: 15px;
+}
+.marca {
+  display: flex; align-items: center; gap: 10px; margin-right: auto;
+  font-family: var(--fuente-serif); font-size: 21px; text-decoration: none;
+}
+.menu { display: flex; gap: 28px; }
+.menu a { text-decoration: none; }
+.menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.menu-boton { display: none; }
+
+.marca span { white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .barra { gap: 10px; padding: 0 16px; }
+  .marca { font-size: 18px; gap: 8px; }
+  .barra .boton-borde { padding: 9px 12px; }
+  .menu-boton {
+    display: block; padding: 9px 14px; border: 1.5px solid var(--color-tinta);
+    background: none; font: 600 15px var(--fuente-texto); color: var(--color-tinta); cursor: pointer;
+  }
+  .menu {
+    position: absolute; top: var(--alto-barra); left: 0; right: 0;
+    flex-direction: column; gap: 0; padding: 8px var(--espacio-lg) 20px;
+    background: var(--color-neblina); border-bottom: 1.5px solid var(--color-tinta);
+  }
+  .menu a { padding: 12px 0; font-size: 18px; }
+  .menu:not(.abierto) { display: none; }
+  /* El botón solo funciona con JavaScript: hasta que menu.js lo muestra, no ocupa sitio. */
+  .menu-boton[hidden] { display: none; }
+}
+
+/* Portada: el logo convertido en página */
+.portada {
+  position: relative; height: 100svh; min-height: 560px; overflow: hidden;
+  /* Respaldo si no hay WebGL: el agua plana bajo la línea de flotación. */
+  background: linear-gradient(transparent var(--linea-agua), var(--color-agua) var(--linea-agua));
+}
+.aro {
+  --diametro: min(70vw, 62svh);
+  position: absolute; left: 50%; width: var(--diametro); aspect-ratio: 1;
+  /* El centro del aro queda un 18 % del diámetro por encima del agua, como en el símbolo. */
+  top: calc(var(--linea-agua) - var(--diametro) * 0.68);
+  translate: -50% 0;
+  border-radius: 50%;
+  border: calc(var(--diametro) * 0.218) solid var(--color-terracota);
+}
+.portada-agua { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portada-texto {
+  position: absolute; inset: auto 0 0; z-index: 1;
+  display: grid; grid-template-columns: 1fr auto; align-items: end; gap: var(--espacio-md);
+  padding: var(--espacio-lg); color: var(--color-neblina);
+}
+.portada-texto h1 { font-size: clamp(40px, 7vw, 104px); line-height: .95; }
+.portada-texto p { max-width: 36ch; margin-top: 14px; }
+
+@media (max-width: 760px) {
+  .portada-texto { grid-template-columns: 1fr; }
+}
+
+/* Circuito: termómetro fijo sobre bandas fundidas con vapor */
+.circuito {
+  position: relative;
+  display: grid; grid-template-columns: clamp(56px, 9vw, 140px) 1fr;
+  color: var(--color-neblina);
+  /* La bruma bajo cada cambio evita el marrón que sale al mezclar terracota y verde. */
+  background: linear-gradient(to bottom,
+    var(--color-agua) 0%, var(--color-terracota) 9%, var(--color-terracota) 24%, var(--color-bruma) 33.3%,
+    var(--color-agua) 42%, var(--color-agua) 57%, var(--color-bruma) 66.6%,
+    var(--color-vapor) 76%, var(--color-vapor) 92%, var(--color-neblina) 100%);
+}
+.escala {
+  position: sticky; top: 0; z-index: 3; height: 100svh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--alto-barra) + 32px) 0 48px;
+  --color-escala: var(--color-neblina);
+  transition: --color-escala 400ms ease-out;
+}
+.escala.en-sauna { --color-escala: var(--color-tinta); }
+.tubo {
+  position: relative; flex: 1; width: 14px; border-radius: 7px; overflow: hidden;
+  background: color-mix(in srgb, var(--color-escala) 30%, transparent);
+}
+.mercurio {
+  position: absolute; inset: 0; background: var(--color-escala);
+  transform-origin: bottom; transform: scaleY(calc(42 / 90));
+}
+.bulbo { width: 40px; height: 40px; margin-top: -6px; border-radius: 50%; background: var(--color-escala); }
+.marcas {
+  position: absolute; top: calc(var(--alto-barra) + 32px); bottom: 48px; left: calc(50% + 18px);
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-family: var(--fuente-serif); font-size: 18px; color: var(--color-escala);
+}
+.banda {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: var(--espacio-md);
+  min-height: 100svh; padding: var(--espacio-lg) var(--espacio-lg) var(--espacio-lg) 0;
+}
+.banda .num {
+  font-family: var(--fuente-serif); font-size: clamp(120px, 24vw, 360px);
+  line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+}
+.banda h3 { font: 600 14px var(--fuente-texto); margin-bottom: 12px; }
+.banda p:not(.num) { max-width: 38ch; }
+.b90 { color: var(--color-tinta); }
+
+.vapor {
+  position: absolute; left: 0; right: 0; z-index: 1;
+  top: var(--posicion); height: var(--alto-vapor); translate: 0 -50%;
+  pointer-events: none;
+}
+.vapor-1 { --posicion: 0%; }
+.vapor-2 { --posicion: 33.33%; }
+.vapor-3 { --posicion: 66.66%; }
+.vapor .velo, .vapor canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+}
+.vapor .velo {
+  backdrop-filter: blur(22px);
+  background: linear-gradient(transparent, #F4EEE4b0 42%, #F4EEE4cc 50%, #F4EEE4b0 58%, transparent);
+}
+
+@media (max-width: 760px) {
+  .marcas { display: none; }
+  .banda { grid-template-columns: 1fr; align-content: center; }
+}
+
+/* Secciones de contenido */
+.seccion {
+  max-width: 1100px; margin: 0 auto;
+  padding: clamp(64px, 10vw, 128px) var(--espacio-lg);
+}
+.seccion > h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: var(--espacio-md); }
+.seccion + .seccion { border-top: 1.5px solid var(--color-tinta); }
+.entradilla { max-width: 56ch; font-size: 19px; margin-bottom: var(--espacio-md); }
+.nota { font-size: 14px; opacity: .8; }
+
+.tarifas-lista { list-style: none; padding: 0; margin-bottom: var(--espacio-md); }
+.tarifas-lista li {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px var(--espacio-md); align-items: baseline;
+  padding: 18px 0; border-bottom: 1px solid #231F1C33;
+}
+.tarifa-nombre { font-family: var(--fuente-serif); font-size: 24px; }
+.tarifa-detalle { grid-row: 2; font-size: 15px; opacity: .8; }
+.tarifa-precio { grid-row: 1 / span 2; grid-column: 2; font-family: var(--fuente-serif); font-size: 28px; color: var(--color-terracota); }
+
+/* Reserva */
+.aviso-demo {
+  max-width: 56ch; margin-bottom: var(--espacio-md); padding: 12px 16px;
+  border-left: 4px solid var(--color-agua); background: #2C6E6A14;
+}
+.formulario {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px var(--espacio-md);
+  align-items: start;
+}
+.campo { display: grid; gap: 6px; }
+.campo label { font-weight: 600; font-size: 15px; }
+.campo input, .campo select {
+  min-height: 48px; padding: 10px 12px; border: 1.5px solid var(--color-tinta); border-radius: 0;
+  background: #fff; font: inherit; color: inherit;
+}
+.campo [aria-invalid="true"] { border-color: var(--color-terracota); border-width: 2.5px; }
+.error { min-height: 1.5em; font-size: 14px; color: var(--color-terracota); font-weight: 600; }
+.formulario .boton { align-self: center; justify-self: start; }
+
+.confirmacion:not(:empty) {
+  margin-top: var(--espacio-md); padding: 18px 20px;
+  background: var(--color-agua); color: var(--color-neblina);
+}
+.mis-reservas { margin-top: var(--espacio-lg); }
+.mis-reservas h3 { font-size: 26px; margin-bottom: 8px; }
+.mis-reservas ul { list-style: none; padding: 0; }
+.mis-reservas li {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px;
+  padding: 12px 0; border-bottom: 1px solid #231F1C33;
+}
+.mis-reservas button {
+  padding: 8px 14px; border: 1.5px solid var(--color-tinta); background: none;
+  font: 600 14px var(--fuente-texto); color: inherit; cursor: pointer;
+}
+.mis-reservas button:hover { background: var(--color-tinta); color: var(--color-neblina); }
+
+/* Opiniones */
+.opiniones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espacio-md); margin-top: var(--espacio-md); }
+.opiniones blockquote { padding-top: 16px; border-top: 4px solid var(--color-terracota); }
+.opiniones blockquote p { font-family: var(--fuente-serif); font-size: 21px; line-height: 1.35; }
+.opiniones footer { margin-top: 12px; font-size: 14px; font-weight: 600; }
+
+/* Dónde */
+.donde-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); }
+address { font-style: normal; font-size: 20px; line-height: 1.6; }
+.horario { border-collapse: collapse; width: 100%; }
+.horario caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
+.horario th, .horario td { padding: 10px 0; border-bottom: 1px solid #231F1C33; text-align: left; font-weight: 400; }
+.horario td { text-align: right; }
+
+/* Preguntas */
+details { border-bottom: 1px solid #231F1C33; }
+summary { padding: 18px 0; font-family: var(--fuente-serif); font-size: 22px; cursor: pointer; }
+details p { padding-bottom: 18px; max-width: 60ch; }
+
+/* Pie */
+.pie {
+  display: grid; gap: 8px; padding: var(--espacio-lg);
+  background: var(--color-tinta); color: var(--color-neblina);
+}
+.pie nav { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 8px; }
+
+/* Páginas legales y 404 */
+.pagina-simple { max-width: 760px; margin: 0 auto; padding: calc(var(--alto-barra) + 48px) var(--espacio-lg) 96px; }
+.pagina-simple h1 { font-size: clamp(40px, 6vw, 72px); margin-bottom: var(--espacio-md); }
+.pagina-simple h2 { font-size: 28px; margin: 36px 0 12px; }
+.pagina-simple p, .pagina-simple li { max-width: 65ch; margin-bottom: 12px; }
+
+/* Sin WebGL: el agua plana tapa la parte baja del aro, como en el logo. */
+.portada.sin-webgl::after {
+  content: ""; position: absolute; inset: var(--linea-agua) 0 0; background: var(--color-agua);
+}

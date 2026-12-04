@@ -1,0 +1,3 @@
+# Negocio ficticio: las páginas llevan noindex. Se deja rastrear para que los buscadores lean esa etiqueta.
+User-agent: *
+Allow: /

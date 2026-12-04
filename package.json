@@ -1,0 +1,20 @@
+{
+  "name": "banos-celsius",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Web de Baños Celsius, baño de vapor y sauna ficticio para portfolio",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "node --test \"tests/*.test.js\" && vite build"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1"
+  }
+}

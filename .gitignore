@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+.env.*
+.vercel/
+*.log
+
+# De la identidad solo va al repo el kit aprobado; los conceptos y renders se quedan en local.
+identidad/*
+!identidad/kit/
+# Copias exactas de public/ y PNG que ninguna página usa.
+identidad/kit/web/apple-touch-icon.png
+identidad/kit/web/favicon.ico
+identidad/kit/web/favicon.svg
+identidad/kit/web/icon-192.png
+identidad/kit/web/icon-512.png
+identidad/kit/web/maskable-512.png
+identidad/kit/web/site.webmanifest
+identidad/kit/web/favicon-*.png
