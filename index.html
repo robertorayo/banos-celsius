@@ -115,8 +115,9 @@
       <div class="vapor vapor-3" data-arriba="#2C6E6A" data-abajo="#E6DED2" aria-hidden="true"><div class="velo"></div><canvas></canvas></div>
     </section>
 
-    <div class="cinta" aria-hidden="true">
-      <div class="cinta-pista">
+    <div class="cinta">
+      <button class="cinta-pausa" type="button" aria-pressed="false" aria-label="Pausa de la cinta" hidden>Pausa</button>
+      <div class="cinta-pista" aria-hidden="true">
         <p class="cinta-grupo"><span>De 4 a 90 grados</span><i>·</i><span>Agua a 42°</span><i>·</i><span>Agua a 4°</span><i>·</i><span>Sauna a 90°</span><i>·</i></p>
         <p class="cinta-grupo"><span>De 4 a 90 grados</span><i>·</i><span>Agua a 42°</span><i>·</i><span>Agua a 4°</span><i>·</i><span>Sauna a 90°</span><i>·</i></p>
       </div>
@@ -125,14 +126,14 @@
     <section id="masajes" class="seccion seccion-masajes" aria-labelledby="titulo-masajes">
       <h2 id="titulo-masajes">Masajes</h2>
       <p class="entradilla">Después del circuito, con el músculo ya caliente. Se reservan en recepción o por teléfono.</p>
-      <ul class="tarifas-lista">
+      <ul class="tarifas-lista" aria-label="Masajes y precios">
         {{masajes}}
       </ul>
     </section>
 
     <section id="tarifas" class="seccion seccion-tarifas" aria-labelledby="titulo-tarifas">
       <h2 id="titulo-tarifas">Tarifas y bonos</h2>
-      <ul class="tarifas-lista">
+      <ul class="tarifas-lista" aria-label="Tarifas y bonos">
         {{circuito}}
         {{bonos}}
       </ul>

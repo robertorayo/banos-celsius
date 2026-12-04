@@ -3,7 +3,7 @@
 ## Pendientes
 
 - Los consejos de cada zona y «Paso N de 3 · …» del circuito son textos inventados para repasar.
-- Accesibilidad que quedó abierta en la revisión del rediseño: el carril de tarjetas en móvil no se puede recorrer con teclado (scroll horizontal sin nada enfocable); la cinta solo se pausa al pasar el ratón (WCAG 2.2.2 pide poder pararla también en táctil); en masajes, `order: -1` enseña la duración antes que el nombre y el lector de pantalla lo lee al revés.
+- Probar en Safari el carril de tarjetas con teclado (flechas y scroll-snap) y con un lector de pantalla real.
 - Pasar Georgia (logo y titulares) a una fuente libre servida desde la web (Fraunces o Source Serif) y el logo a trazos.
 - Probar en un dispositivo real con «reducir movimiento» activado (en las DevTools ya se ve bien: sin recorrido sticky y con el primer vapor fuera de la portada).
 - Medir INP y fluidez del scroll en un móvil real (shader y tres canvas de vapor). En traza de móvil emulado (CPU ×4, 4G lento): LCP 1,6 s y CLS 0. Lo que más pesa en el LCP es el CSS que bloquea el renderizado (~0,5 s).
@@ -27,6 +27,8 @@
 - **Logo «Línea de flotación»:** el ° medio sumergido, terracota arriba (calor) y verde azulado abajo (agua). Guía en `identidad/kit/GUIA.md`.
 - **Portada fija con `position: sticky` y no con el pin de GSAP:** el pin añadía 100svh al cargar el JavaScript y desplazaba el vapor ya visible (CLS 0,35). El recorrido lo reserva el CSS con `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`; GSAP solo mueve el agua. Sin WebGL la portada sigue fija ese tramo, con el agua plana quieta.
 - **Las piezas de abajo entran con `opacity` y no con `autoAlpha`:** `visibility: hidden` las sacaba del tabulador y el foco saltaba del menú al pie sin pasar por el formulario.
+- **Carril de tarjetas enfocable solo cuando desborda (`carriles.js`):** Safari no hace enfocables los contenedores con scroll, y en escritorio sería una parada vacía. Las flechas saltan una tarjeta entera porque con `scroll-snap` obligatorio el paso corto vuelve a la misma tarjeta, y sin animar porque el scroll suave con snap se pasaba de tarjeta.
+- **Botón «Pausa» en la cinta (`cinta.js`):** WCAG 2.2.2 pide poder parar lo que se mueve más de 5 s, también en táctil. Aparece solo con JavaScript y sin movimiento reducido.
 - **Velo de las fichas siempre oscuro (tinta al 15 %):** uno claro dejaba el texto neblina sobre terracota y agua por debajo de AA (3,4:1); el oscuro lo sube a más de 5:1.
 - **Termómetro en cápsula clara y mercurio con salto de color:** el termómetro neblina se perdía sobre el vapor claro; la cápsula se lee sobre cualquier fondo. El mercurio no se mezcla de terracota a verde porque sale marrón.
 - **Diseño:** portada del boceto B, termómetro fijo del A y bandas del B fundidas con vapor (velo, niebla con textura y gotas). Detalle en `DISENO.md`.
