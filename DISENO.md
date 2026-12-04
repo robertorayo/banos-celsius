@@ -12,7 +12,7 @@ colors:
 typography:
   display:
     fontFamily: "Georgia, serif"
-    fontSize: clamp(120px, 24vw, 360px)
+    fontSize: clamp(88px, 14vw, 200px)
     fontWeight: 400
     lineHeight: 0.8
     letterSpacing: -0.04em
@@ -87,7 +87,9 @@ Contraste comprobado sobre Neblina: terracota 5,18 : 1, agua 5,13 : 1, tinta 14,
 
 - Portada a pantalla completa con la línea de flotación al 58 % de la altura: el aro queda arriba y el bloque de agua abajo, con el titular y el botón «Reservar una franja».
 - Circuito en dos columnas: el termómetro a la izquierda, con un ancho de `clamp(56px, 9vw, 140px)`, y las bandas a la derecha, con el número grande y el texto de cada zona al lado.
-- Cada banda ocupa al menos el alto de la pantalla (`100svh`).
+- Cada banda ocupa al menos el alto de la pantalla (`100svh`): el número a un lado y, al otro, una ficha de cristal empañado con el paso del circuito, el texto, cuánto tiempo, qué va después y un consejo. Detrás del número, el aro del logo muy tenue con parallax.
+- Entre el circuito y el resto, una cinta oscura con el lema y las tres temperaturas en bucle.
+- Secciones de abajo a todo el ancho, cada una con un color de la paleta: masajes en bruma con tarjetas, tarifas en tinta con el circuito destacado en terracota, reserva en un panel con sombra desplazada en agua, opiniones en terracota, «Dónde» en agua y preguntas en neblina con un + que gira. Las tarjetas son un carril deslizable en móvil.
 - En móvil, el número va encima del texto, el termómetro se estrecha y pierde sus marcas, y el menú queda en la marca y «Reservar». [pendiente: menú desplegable]
 
 ## Elevation & Depth
@@ -101,7 +103,8 @@ Esquinas rectas en botones y recuadros. Las únicas formas curvas son el aro del
 ## Motion
 
 - **Portada:** shader de agua solo bajo la línea de flotación. Con el scroll, la línea del agua sube hasta cubrir el aro y da paso al circuito.
-- **Termómetro (efecto principal):** fijo mientras se recorre el circuito. El mercurio sube y baja ligado al scroll (42 → 4 → 90) y pasa de neblina a tinta al llegar a la banda clara de la sauna.
+- **Termómetro (efecto principal):** fijo mientras se recorre el circuito, dentro de una cápsula clara con sombra para leerse sobre cualquier fondo, también sobre el vapor. El mercurio sube y baja ligado al scroll (42 → 4 → 90) con la lectura en grados debajo; es terracota y salta a verde agua por debajo de 23°, sin mezclar los dos colores.
+- **Entradas:** las fichas de las bandas y los bloques de las secciones de abajo suben y aparecen una vez, en cascada.
 - **Números:** cuentan hasta su temperatura al aparecer.
 - **Vapor:** la niebla se desplaza muy despacio de lado. De vez en cuando, una gota gorda resbala y deja un rastro.
 - **Rendimiento:** niebla y gotas en `canvas` o WebGL, nunca un elemento HTML por gota. El número de gotas depende del ancho de la pantalla.
@@ -120,7 +123,7 @@ Esquinas rectas en botones y recuadros. Las únicas formas curvas son el aro del
 - **Botón principal:** fondo neblina, texto tinta y esquinas rectas. [pendiente: estado hover y foco visible]
 - **Botón con borde:** borde tinta de 1,5 px; es el «Reservar» del menú.
 - **Menú superior:** fijo. [pendiente: fondo neblina translúcido al hacer scroll para no perder contraste sobre las bandas]
-- **Termómetro:** tubo de 14 px con fondo neblina translúcido, mercurio y bulbo de 40 px en neblina.
+- **Termómetro:** cápsula neblina translúcida de 76 px (40 px en móvil), tubo de 10 px, bulbo de 28 px, marcas de 90°, 42° y 4° en su sitio real de la escala y lectura en Georgia.
 
 ## Do's and Don'ts
 

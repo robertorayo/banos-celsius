@@ -3,7 +3,8 @@
 
 const ANCHO_TEXTURA = 512;
 const ALTO_TEXTURA = 128;
-const GOTAS_POR_PIXEL = 190 / 1440;
+// La franja de vapor mide la mitad que antes: menos gotas para que no se amontonen.
+const GOTAS_POR_PIXEL = 110 / 1440;
 
 const aRGB = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const mezclar = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

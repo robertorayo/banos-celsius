@@ -2,6 +2,8 @@
 
 ## Pendientes
 
+- Los consejos de cada zona y «Paso N de 3 · …» del circuito son textos inventados para repasar.
+- Accesibilidad que quedó abierta en la revisión del rediseño: el carril de tarjetas en móvil no se puede recorrer con teclado (scroll horizontal sin nada enfocable); la cinta solo se pausa al pasar el ratón (WCAG 2.2.2 pide poder pararla también en táctil); en masajes, `order: -1` enseña la duración antes que el nombre y el lector de pantalla lo lee al revés.
 - Pasar Georgia (logo y titulares) a una fuente libre servida desde la web (Fraunces o Source Serif) y el logo a trazos.
 - Probar en un dispositivo real con «reducir movimiento» activado (en las DevTools ya se ve bien: sin recorrido sticky y con el primer vapor fuera de la portada).
 - Medir INP y fluidez del scroll en un móvil real (shader y tres canvas de vapor). En traza de móvil emulado (CPU ×4, 4G lento): LCP 1,6 s y CLS 0. Lo que más pesa en el LCP es el CSS que bloquea el renderizado (~0,5 s).
@@ -24,5 +26,8 @@
 - **De `identidad/` solo va al repo el kit aprobado**, sin las copias de los iconos de `public/` ni los PNG de favicon que no usa nadie. Los conceptos, lockups y renders descartados se quedan en local (`.gitignore`).
 - **Logo «Línea de flotación»:** el ° medio sumergido, terracota arriba (calor) y verde azulado abajo (agua). Guía en `identidad/kit/GUIA.md`.
 - **Portada fija con `position: sticky` y no con el pin de GSAP:** el pin añadía 100svh al cargar el JavaScript y desplazaba el vapor ya visible (CLS 0,35). El recorrido lo reserva el CSS con `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`; GSAP solo mueve el agua. Sin WebGL la portada sigue fija ese tramo, con el agua plana quieta.
+- **Las piezas de abajo entran con `opacity` y no con `autoAlpha`:** `visibility: hidden` las sacaba del tabulador y el foco saltaba del menú al pie sin pasar por el formulario.
+- **Velo de las fichas siempre oscuro (tinta al 15 %):** uno claro dejaba el texto neblina sobre terracota y agua por debajo de AA (3,4:1); el oscuro lo sube a más de 5:1.
+- **Termómetro en cápsula clara y mercurio con salto de color:** el termómetro neblina se perdía sobre el vapor claro; la cápsula se lee sobre cualquier fondo. El mercurio no se mezcla de terracota a verde porque sale marrón.
 - **Diseño:** portada del boceto B, termómetro fijo del A y bandas del B fundidas con vapor (velo, niebla con textura y gotas). Detalle en `DISENO.md`.
 - **Paleta:** terracota `#A4472A`, agua fría `#2C6E6A`, vapor `#E6DED2`, bruma `#EADFD5`, neblina `#F4EEE4`, tinta `#231F1C`. Nada de verde con blanco como pareja principal (marca de bebidas Celsius).

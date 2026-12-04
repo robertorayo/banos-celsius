@@ -6,6 +6,9 @@ import { crearVapor } from './circuito/vapor.js';
 gsap.registerPlugin(ScrollTrigger);
 
 const GRADOS_MAXIMOS = 90;
+const GRADOS_REPOSO = 42;
+const GRADOS_MINIMOS = 4;
+const UMBRAL_FRIO = (GRADOS_REPOSO + GRADOS_MINIMOS) / 2;
 
 function montarPortada(animar) {
   const portada = document.querySelector('.portada');
@@ -34,8 +37,9 @@ export function montarAnimaciones() {
     const animar = conditions.movimiento;
     const agua = montarPortada(animar);
     const vapores = montarVapor(animar);
-    const escala = document.querySelector('.escala');
+    const termometro = document.querySelector('.termometro');
     const mercurio = document.querySelector('.mercurio');
+    const lectura = document.querySelector('.lectura');
 
     if (animar) {
       // La portada se queda fija (sticky en CSS) mientras el agua sube y cubre el aro; al llegar arriba empieza el circuito.
@@ -49,11 +53,46 @@ export function montarAnimaciones() {
         });
       }
 
+      // La lectura de debajo dice los grados que marca el mercurio en cada momento. El color salta
+      // de terracota a verde agua a medio camino entre el reposo y la piscina fría en lugar de
+      // mezclarse, porque la mezcla de los dos sale marrón.
       gsap.timeline({
         scrollTrigger: { trigger: '.circuito', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+        onUpdate: () => {
+          const grados = Math.round(gsap.getProperty(mercurio, 'scaleY') * GRADOS_MAXIMOS);
+          lectura.textContent = `${grados}°`;
+          termometro.classList.toggle('frio', grados < UMBRAL_FRIO);
+        },
       })
-        .fromTo(mercurio, { scaleY: 42 / GRADOS_MAXIMOS }, { scaleY: 4 / GRADOS_MAXIMOS, ease: 'none' })
+        .fromTo(mercurio, { scaleY: GRADOS_REPOSO / GRADOS_MAXIMOS }, { scaleY: GRADOS_MINIMOS / GRADOS_MAXIMOS, ease: 'none' })
         .to(mercurio, { scaleY: 1, ease: 'none' });
+
+      // El aro de fondo de cada banda se desplaza más despacio que el contenido.
+      for (const banda of document.querySelectorAll('.banda')) {
+        gsap.fromTo(banda, { '--desfase': '-80px' }, {
+          '--desfase': '80px',
+          ease: 'none',
+          scrollTrigger: { trigger: banda, start: 'top bottom', end: 'bottom top', scrub: true },
+        });
+      }
+
+      for (const ficha of document.querySelectorAll('.ficha')) {
+        gsap.from(ficha, {
+          y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out',
+          scrollTrigger: { trigger: ficha, start: 'top 85%', once: true },
+        });
+      }
+
+      // Las secciones de abajo entran en cascada al aparecer. Solo se ocultan aquí, con JavaScript
+      // ya en marcha, para que el contenido nunca desaparezca si el script falla. Se usa opacity y
+      // no autoAlpha: visibility:hidden sacaría el formulario y las preguntas del orden del tabulador.
+      const piezas = '.seccion > h2, .entradilla, .tarifas-lista li, .formulario, .opiniones figure, .donde-columnas > *, details';
+      gsap.set(piezas, { opacity: 0, y: 30 });
+      ScrollTrigger.batch(piezas, {
+        start: 'top 90%',
+        once: true,
+        onEnter: (lote) => gsap.to(lote, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.1 }),
+      });
 
       // Cada número cuenta hasta su temperatura al entrar; el HTML ya trae el valor final.
       for (const numero of document.querySelectorAll('.banda .num')) {
@@ -69,18 +108,12 @@ export function montarAnimaciones() {
         });
       }
     } else {
-      gsap.set(mercurio, { scaleY: 42 / GRADOS_MAXIMOS });
+      gsap.set(mercurio, { scaleY: GRADOS_REPOSO / GRADOS_MAXIMOS });
     }
 
-    // El termómetro cambia a tinta en la banda clara de la sauna para no perder contraste.
-    ScrollTrigger.create({
-      trigger: '.b90',
-      start: 'top 55%',
-      end: 'bottom top',
-      onToggle: ({ isActive }) => escala.classList.toggle('en-sauna', isActive),
-    });
-
     return () => {
+      termometro.classList.remove('frio');
+      lectura.textContent = `${GRADOS_REPOSO}°`;
       agua?.destruir();
       document.querySelector('.portada').classList.remove('con-webgl');
       for (const vapor of vapores) vapor.destruir();

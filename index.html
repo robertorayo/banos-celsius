@@ -58,30 +58,55 @@
     <section id="circuito" class="circuito" aria-labelledby="titulo-circuito">
       <h2 id="titulo-circuito" class="solo-lectores">El circuito</h2>
       <div class="escala" aria-hidden="true">
-        <div class="tubo"><i class="mercurio"></i></div>
-        <div class="bulbo"></div>
-        <div class="marcas"><span>90°</span><span>42°</span><span>4°</span></div>
+        <div class="termometro">
+          <div class="columna">
+            <div class="tubo"><i class="mercurio"></i></div>
+            <span class="marca-grados m90">90°</span>
+            <span class="marca-grados m42">42°</span>
+            <span class="marca-grados m4">4°</span>
+          </div>
+          <div class="bulbo"></div>
+          <p class="lectura">42°</p>
+        </div>
       </div>
       <div class="bandas">
         <article class="banda b42">
           <p class="num" data-grados="42">42°</p>
-          <div>
+          <div class="ficha">
+            <p class="ficha-paso">Paso 1 de 3 · Calor húmedo</p>
             <h3>Piscina caliente</h3>
-            <p>Agua a 42 °C para empezar despacio. Diez minutos bastan para que el cuerpo suelte el día.</p>
+            <p class="ficha-texto">Agua a 42 °C para empezar despacio. Diez minutos bastan para que el cuerpo suelte el día.</p>
+            <dl class="ficha-datos">
+              <div><dt>Cuánto</dt><dd>10 minutos</dd></div>
+              <div><dt>Después</dt><dd>Piscina fría</dd></div>
+            </dl>
+            <p class="ficha-consejo"><strong>Consejo</strong> Entra poco a poco y deja los hombros fuera los primeros minutos.</p>
           </div>
         </article>
         <article class="banda b4">
           <p class="num" data-grados="4">4°</p>
-          <div>
+          <div class="ficha">
+            <p class="ficha-paso">Paso 2 de 3 · Contraste</p>
             <h3>Piscina fría</h3>
-            <p>Un minuto a 4 °C. El contraste despierta la circulación y deja la piel tirante.</p>
+            <p class="ficha-texto">Un minuto a 4 °C. El contraste despierta la circulación y deja la piel tirante.</p>
+            <dl class="ficha-datos">
+              <div><dt>Cuánto</dt><dd>1 minuto</dd></div>
+              <div><dt>Después</dt><dd>Sauna</dd></div>
+            </dl>
+            <p class="ficha-consejo"><strong>Consejo</strong> Entra de una vez y respira hondo por la nariz. Sal cuando el cuerpo lo pida.</p>
           </div>
         </article>
         <article class="banda b90">
           <p class="num" data-grados="90">90°</p>
-          <div>
+          <div class="ficha">
+            <p class="ficha-paso">Paso 3 de 3 · Calor seco</p>
             <h3>Sauna</h3>
-            <p>Calor seco a 90 °C en madera de abeto. Entre ocho y doce minutos, y vuelta a empezar.</p>
+            <p class="ficha-texto">Calor seco a 90 °C en madera de abeto. Entre ocho y doce minutos, y vuelta a empezar.</p>
+            <dl class="ficha-datos">
+              <div><dt>Cuánto</dt><dd>8 a 12 minutos</dd></div>
+              <div><dt>Después</dt><dd>Vuelta a la caliente</dd></div>
+            </dl>
+            <p class="ficha-consejo"><strong>Consejo</strong> La primera vez, siéntate en el banco de abajo: arriba el aire está más caliente.</p>
           </div>
         </article>
       </div>
@@ -90,7 +115,14 @@
       <div class="vapor vapor-3" data-arriba="#2C6E6A" data-abajo="#E6DED2" aria-hidden="true"><div class="velo"></div><canvas></canvas></div>
     </section>
 
-    <section id="masajes" class="seccion" aria-labelledby="titulo-masajes">
+    <div class="cinta" aria-hidden="true">
+      <div class="cinta-pista">
+        <p class="cinta-grupo"><span>De 4 a 90 grados</span><i>·</i><span>Agua a 42°</span><i>·</i><span>Agua a 4°</span><i>·</i><span>Sauna a 90°</span><i>·</i></p>
+        <p class="cinta-grupo"><span>De 4 a 90 grados</span><i>·</i><span>Agua a 42°</span><i>·</i><span>Agua a 4°</span><i>·</i><span>Sauna a 90°</span><i>·</i></p>
+      </div>
+    </div>
+
+    <section id="masajes" class="seccion seccion-masajes" aria-labelledby="titulo-masajes">
       <h2 id="titulo-masajes">Masajes</h2>
       <p class="entradilla">Después del circuito, con el músculo ya caliente. Se reservan en recepción o por teléfono.</p>
       <ul class="tarifas-lista">
@@ -98,7 +130,7 @@
       </ul>
     </section>
 
-    <section id="tarifas" class="seccion" aria-labelledby="titulo-tarifas">
+    <section id="tarifas" class="seccion seccion-tarifas" aria-labelledby="titulo-tarifas">
       <h2 id="titulo-tarifas">Tarifas y bonos</h2>
       <ul class="tarifas-lista">
         {{circuito}}
@@ -151,7 +183,7 @@
       </div>
     </section>
 
-    <section id="opiniones" class="seccion" aria-labelledby="titulo-opiniones">
+    <section id="opiniones" class="seccion seccion-opiniones" aria-labelledby="titulo-opiniones">
       <h2 id="titulo-opiniones">Opiniones</h2>
       <p class="nota">Opiniones de ejemplo: el negocio es ficticio.</p>
       <div class="opiniones">
@@ -161,7 +193,7 @@
       </div>
     </section>
 
-    <section id="donde" class="seccion donde" aria-labelledby="titulo-donde">
+    <section id="donde" class="seccion seccion-donde" aria-labelledby="titulo-donde">
       <h2 id="titulo-donde">Dónde y cuándo</h2>
       <div class="donde-columnas">
         <address>

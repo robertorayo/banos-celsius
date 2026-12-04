@@ -16,11 +16,8 @@
   --alto-barra: 68px;
   /* Altura de la línea de flotación en la portada, como en el logo. */
   --linea-agua: 58%;
-  --alto-vapor: 70svh;
+  --alto-vapor: 36svh;
 }
-
-/* Registrada para que el cambio de color del termómetro se pueda animar con transition. */
-@property --color-escala { syntax: '<color>'; inherits: true; initial-value: #F4EEE4; }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -143,46 +140,105 @@ a { color: inherit; }
   position: relative;
   display: grid; grid-template-columns: clamp(56px, 9vw, 140px) 1fr;
   color: var(--color-neblina);
-  /* La bruma bajo cada cambio evita el marrón que sale al mezclar terracota y verde. */
+  /* La bruma bajo cada cambio evita el marrón que sale al mezclar terracota y verde.
+     Los cambios son cortos para que queden dentro de la franja de vapor. */
   background: linear-gradient(to bottom,
-    var(--color-agua) 0%, var(--color-terracota) 9%, var(--color-terracota) 24%, var(--color-bruma) 33.3%,
-    var(--color-agua) 42%, var(--color-agua) 57%, var(--color-bruma) 66.6%,
-    var(--color-vapor) 76%, var(--color-vapor) 92%, var(--color-neblina) 100%);
+    var(--color-agua) 0%, var(--color-terracota) 4%, var(--color-terracota) 29%, var(--color-bruma) 33.3%,
+    var(--color-agua) 37.5%, var(--color-agua) 62%, var(--color-bruma) 66.6%,
+    var(--color-vapor) 71%, var(--color-vapor) 92%, var(--color-neblina) 100%);
 }
+
+/* Termómetro: cápsula clara con sombra para que se lea igual sobre terracota, agua, vapor o niebla. */
 .escala {
   position: sticky; top: 0; z-index: 3; height: 100svh;
+  display: flex; justify-content: center;
+  padding: calc(var(--alto-barra) + 24px) 0 32px;
+}
+.termometro {
+  --color-mercurio: var(--color-terracota);
   display: flex; flex-direction: column; align-items: center;
-  padding: calc(var(--alto-barra) + 32px) 0 48px;
-  --color-escala: var(--color-neblina);
-  transition: --color-escala 400ms ease-out;
+  width: 76px; padding: 18px 0 12px;
+  border-radius: 999px;
+  background: #F4EEE4e6; backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1.5px #231F1C26, 0 12px 32px #231F1C40;
+  color: var(--color-tinta);
 }
-.escala.en-sauna { --color-escala: var(--color-tinta); }
+.columna { position: relative; flex: 1; width: 100%; }
 .tubo {
-  position: relative; flex: 1; width: 14px; border-radius: 7px; overflow: hidden;
-  background: color-mix(in srgb, var(--color-escala) 30%, transparent);
+  position: absolute; top: 0; bottom: 0; left: 18px; width: 10px; border-radius: 5px; overflow: hidden;
+  background: #231F1C1f;
 }
+.termometro.frio { --color-mercurio: var(--color-agua); }
 .mercurio {
-  position: absolute; inset: 0; background: var(--color-escala);
+  position: absolute; inset: 0; background: var(--color-mercurio);
   transform-origin: bottom; transform: scaleY(calc(42 / 90));
+  transition: background-color 400ms ease-out;
 }
-.bulbo { width: 40px; height: 40px; margin-top: -6px; border-radius: 50%; background: var(--color-escala); }
-.marcas {
-  position: absolute; top: calc(var(--alto-barra) + 32px); bottom: 48px; left: calc(50% + 18px);
-  display: flex; flex-direction: column; justify-content: space-between;
-  font-family: var(--fuente-serif); font-size: 18px; color: var(--color-escala);
+.marca-grados {
+  position: absolute; left: 36px; translate: 0 50%;
+  font-family: var(--fuente-serif); font-size: 14px; line-height: 1;
 }
+.marca-grados::before {
+  content: ""; position: absolute; left: -10px; top: 50%; width: 6px; height: 1.5px; background: currentColor;
+}
+.m90 { bottom: 100%; }
+.m42 { bottom: calc(42 / 90 * 100%); }
+.m4 { bottom: calc(4 / 90 * 100%); }
+.bulbo {
+  align-self: flex-start; margin: -4px 0 0 9px;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--color-mercurio);
+  transition: background-color 400ms ease-out;
+}
+.lectura {
+  margin-top: 8px; font-family: var(--fuente-serif); font-size: 20px; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
 .banda {
-  position: relative; z-index: 2;
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: var(--espacio-md);
+  position: relative; z-index: 2; overflow: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: var(--espacio-lg);
   min-height: 100svh; padding: var(--espacio-lg) var(--espacio-lg) var(--espacio-lg) 0;
+  --tinte: var(--color-neblina);
+}
+/* El aro del logo, grande y muy tenue detrás del número; su desfase lo mueve GSAP con el scroll. */
+.banda::before {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 50%;
+  width: clamp(260px, 38vw, 560px); aspect-ratio: 1; border-radius: 50%;
+  border: clamp(36px, 6vw, 84px) solid color-mix(in srgb, var(--tinte) 9%, transparent);
+  translate: 0 calc(-50% + var(--desfase, 0px));
 }
 .banda .num {
-  font-family: var(--fuente-serif); font-size: clamp(120px, 24vw, 360px);
+  font-family: var(--fuente-serif); font-size: clamp(88px, 14vw, 200px);
   line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
 }
-.banda h3 { font: 600 14px var(--fuente-texto); margin-bottom: 12px; }
-.banda p:not(.num) { max-width: 38ch; }
-.b90 { color: var(--color-tinta); }
+.b90 { color: var(--color-tinta); --tinte: var(--color-tinta); }
+
+/* Ficha de cada zona: cristal empañado, como el vapor de las transiciones. El velo es siempre
+   oscuro: uno claro bajaba el contraste del texto claro sobre terracota y agua por debajo de AA. */
+.ficha {
+  max-width: 520px; padding: clamp(22px, 3vw, 36px);
+  background: color-mix(in srgb, var(--color-tinta) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tinte) 28%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ficha-paso {
+  display: flex; align-items: center; gap: 10px;
+  font: 600 14px var(--fuente-texto);
+}
+.ficha-paso::before { content: ""; width: 24px; height: 1.5px; background: currentColor; }
+.ficha h3 { margin: 14px 0 12px; font-size: clamp(32px, 4vw, 52px); }
+.ficha-texto { font-size: 19px; line-height: 1.5; }
+.ficha-datos {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--espacio-md);
+  margin-top: 22px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--tinte) 30%, transparent);
+}
+.ficha-datos dt { font-size: 13px; font-weight: 600; }
+.ficha-datos dd { margin: 4px 0 0; font-family: var(--fuente-serif); font-size: 22px; }
+.ficha-consejo {
+  margin-top: 20px; padding-left: 14px; border-left: 3px solid currentColor;
+  font-family: var(--fuente-serif); font-style: italic; font-size: 18px; line-height: 1.4;
+}
+.ficha-consejo strong { display: block; margin-bottom: 2px; font: 600 13px var(--fuente-texto); font-style: normal; }
 
 .vapor {
   position: absolute; left: 0; right: 0; z-index: 1;
@@ -207,17 +263,40 @@ a { color: inherit; }
 }
 
 @media (max-width: 760px) {
-  .marcas { display: none; }
-  .banda { grid-template-columns: 1fr; align-content: center; }
+  .termometro { width: 40px; padding-top: 14px; }
+  .tubo { left: calc(50% - 5px); }
+  .marca-grados { display: none; }
+  .bulbo { align-self: center; margin-left: 0; }
+  .lectura { font-size: 15px; }
+  .banda { grid-template-columns: 1fr; align-content: center; gap: var(--espacio-md); }
+  .banda::before { left: 50%; top: 18%; translate: -50% calc(-50% + var(--desfase, 0px)); }
+  .ficha-texto { font-size: 17px; }
 }
 
-/* Secciones de contenido */
+/* Cinta: el lema y las tres temperaturas pasando en bucle entre el circuito y el resto de la página. */
+.cinta {
+  overflow: hidden; padding: 22px 0;
+  background: var(--color-tinta); color: var(--color-neblina);
+}
+.cinta-pista { display: flex; width: max-content; animation: cinta 48s linear infinite; }
+.cinta:hover .cinta-pista { animation-play-state: paused; }
+.cinta-grupo {
+  display: flex; align-items: center; gap: .5em; padding-right: .5em; flex: none; white-space: nowrap;
+  font-family: var(--fuente-serif); font-size: clamp(40px, 7vw, 96px); line-height: 1.05; letter-spacing: -.02em;
+}
+.cinta-grupo i { font-style: normal; color: var(--color-terracota); }
+@keyframes cinta { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .cinta-pista { animation: none; } }
+
+/* Secciones de contenido: cada una con un color de la paleta a todo el ancho.
+   border-image pinta el fondo fuera de la columna de 1100px sin envoltorios en el HTML. */
 .seccion {
+  --fondo-seccion: var(--color-neblina);
   max-width: 1100px; margin: 0 auto;
   padding: clamp(64px, 10vw, 128px) var(--espacio-lg);
+  border-image: conic-gradient(var(--fondo-seccion) 0 0) fill 0 // 0 100vw;
 }
-.seccion > h2 { font-size: clamp(36px, 5vw, 64px); margin-bottom: var(--espacio-md); }
-.seccion + .seccion { border-top: 1.5px solid var(--color-tinta); }
+.seccion > h2 { font-size: clamp(40px, 6vw, 80px); margin-bottom: var(--espacio-md); }
 .entradilla { max-width: 56ch; font-size: 19px; margin-bottom: var(--espacio-md); }
 .nota { font-size: 14px; opacity: .8; }
 
@@ -230,6 +309,53 @@ a { color: inherit; }
 .tarifa-detalle { grid-row: 2; font-size: 15px; opacity: .8; }
 .tarifa-precio { grid-row: 1 / span 2; grid-column: 2; font-family: var(--fuente-serif); font-size: 28px; color: var(--color-terracota); }
 
+/* Tarjetas para masajes y tarifas: rejilla en escritorio, carril deslizable en móvil. */
+.seccion-masajes .tarifas-lista, .seccion-tarifas .tarifas-lista {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espacio-md);
+}
+.seccion-masajes .tarifas-lista li, .seccion-tarifas .tarifas-lista li {
+  display: flex; flex-direction: column; gap: 8px; min-height: 240px; padding: 28px;
+  border: 1.5px solid var(--color-tinta);
+  transition: translate 250ms ease-out, box-shadow 250ms ease-out;
+}
+.seccion-masajes .tarifa-precio, .seccion-tarifas .tarifa-precio { margin-top: auto; font-size: 40px; }
+@media (hover: hover) {
+  .seccion-masajes .tarifas-lista li:hover, .seccion-tarifas .tarifas-lista li:hover { translate: -4px -4px; }
+  .seccion-masajes .tarifas-lista li:hover { box-shadow: 8px 8px 0 var(--color-terracota); }
+}
+
+.seccion-masajes { --fondo-seccion: var(--color-bruma); }
+.seccion-masajes .tarifas-lista li { background: var(--color-neblina); }
+/* La duración es lo que distingue un masaje de otro: va en grande. */
+.seccion-masajes .tarifa-detalle {
+  order: -1; font-family: var(--fuente-serif); font-size: 44px; line-height: 1; opacity: 1; color: var(--color-terracota);
+}
+.seccion-masajes .tarifa-precio { color: var(--color-tinta); }
+
+.seccion-tarifas { --fondo-seccion: var(--color-tinta); color: var(--color-neblina); }
+.seccion-tarifas .tarifas-lista { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.seccion-tarifas .tarifas-lista li { border-color: #F4EEE459; }
+.seccion-tarifas .tarifa-precio { color: var(--color-neblina); }
+/* El circuito suelto es la entrada principal: tarjeta destacada en terracota. */
+.seccion-tarifas .tarifas-lista li:first-child { background: var(--color-terracota); border-color: var(--color-terracota); }
+/* Sobre terracota, el texto claro con opacidad no llega a AA. */
+.seccion-tarifas .tarifas-lista li:first-child .tarifa-detalle { opacity: 1; }
+@media (hover: hover) {
+  .seccion-tarifas .tarifas-lista li:hover { box-shadow: 8px 8px 0 var(--color-agua); }
+}
+
+@media (max-width: 760px) {
+  .seccion-masajes .tarifas-lista, .seccion-tarifas .tarifas-lista {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--espacio-lg)); padding: 0 var(--espacio-lg) 12px;
+    scroll-padding-inline: var(--espacio-lg); scrollbar-width: none;
+  }
+  .seccion-masajes .tarifas-lista li, .seccion-tarifas .tarifas-lista li {
+    flex: 0 0 min(280px, 78vw); scroll-snap-align: start; min-height: 200px;
+  }
+  .seccion-masajes .tarifa-detalle { font-size: 34px; }
+}
+
 /* Reserva */
 .aviso-demo {
   max-width: 56ch; margin-bottom: var(--espacio-md); padding: 12px 16px;
@@ -238,6 +364,8 @@ a { color: inherit; }
 .formulario {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px var(--espacio-md);
   align-items: start;
+  padding: clamp(20px, 3vw, 36px); margin-right: 10px;
+  background: var(--color-bruma); border: 1.5px solid var(--color-tinta); box-shadow: 10px 10px 0 var(--color-agua);
 }
 .campo { display: grid; gap: 6px; }
 .campo label { font-weight: 600; font-size: 15px; }
@@ -267,23 +395,45 @@ a { color: inherit; }
 .mis-reservas button:hover { background: var(--color-tinta); color: var(--color-neblina); }
 
 /* Opiniones */
-.opiniones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espacio-md); margin-top: var(--espacio-md); }
-.opiniones figure { padding-top: 16px; border-top: 4px solid var(--color-terracota); }
-.opiniones blockquote p { font-family: var(--fuente-serif); font-size: 21px; line-height: 1.35; }
-.opiniones figcaption { margin-top: 12px; font-size: 14px; font-weight: 600; }
+.seccion-opiniones { --fondo-seccion: var(--color-terracota); color: var(--color-neblina); }
+.seccion-opiniones .nota { opacity: 1; }
+.opiniones { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-md); margin-top: var(--espacio-md); }
+.opiniones figure { position: relative; isolation: isolate; overflow: hidden; padding: 84px 28px 28px; background: #231F1C26; }
+/* Comilla enorme de marca de agua en la esquina, detrás del texto; la cita ya lleva las suyas. */
+.opiniones figure::before {
+  content: "»"; position: absolute; z-index: -1; top: -20px; right: 18px;
+  font-family: var(--fuente-serif); font-size: 120px; line-height: 1; opacity: .18;
+}
+.opiniones blockquote p { font-family: var(--fuente-serif); font-size: 22px; line-height: 1.35; }
+.opiniones figcaption { margin-top: 16px; font-size: 14px; font-weight: 600; }
 
 /* Dónde */
-.donde-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); }
-address { font-style: normal; font-size: 20px; line-height: 1.6; }
-.horario { border-collapse: collapse; width: 100%; }
+.seccion-donde { --fondo-seccion: var(--color-agua); color: var(--color-neblina); }
+.donde-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); align-items: start; }
+address { font-style: normal; font-family: var(--fuente-serif); font-size: clamp(24px, 3vw, 34px); line-height: 1.35; }
+address strong { font-weight: 400; color: var(--color-bruma); }
+.horario { border-collapse: collapse; width: 100%; font-size: 19px; }
 .horario caption { text-align: left; font-weight: 600; margin-bottom: 8px; }
-.horario th, .horario td { padding: 10px 0; border-bottom: 1px solid #231F1C33; text-align: left; font-weight: 400; }
-.horario td { text-align: right; }
+.horario th, .horario td { padding: 14px 0; border-bottom: 1px solid #F4EEE44d; text-align: left; font-weight: 400; }
+.horario td { text-align: right; font-family: var(--fuente-serif); font-size: 22px; }
 
 /* Preguntas */
-details { border-bottom: 1px solid #231F1C33; }
-summary { padding: 18px 0; font-family: var(--fuente-serif); font-size: 22px; cursor: pointer; }
-details p { padding-bottom: 18px; max-width: 60ch; }
+details { border-bottom: 1.5px solid var(--color-tinta); }
+summary {
+  display: flex; justify-content: space-between; align-items: center; gap: var(--espacio-md);
+  padding: 22px 0; font-family: var(--fuente-serif); font-size: clamp(22px, 2.4vw, 28px); cursor: pointer;
+  list-style: none; transition: color 250ms ease-out;
+}
+summary::-webkit-details-marker { display: none; }
+/* Un más que gira hasta ser un aspa al abrir. */
+summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1.5px solid currentColor; border-radius: 50%;
+  font: 400 26px/1 var(--fuente-texto); transition: rotate 250ms ease-out, background-color 250ms ease-out, color 250ms ease-out;
+}
+details[open] summary::after { rotate: 45deg; background: var(--color-tinta); color: var(--color-neblina); }
+summary:hover { color: var(--color-terracota); }
+details p { padding-bottom: 22px; max-width: 60ch; font-size: 18px; }
 
 /* Pie */
 .pie {
