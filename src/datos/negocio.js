@@ -5,14 +5,17 @@ export const MAX_PERSONAS_POR_RESERVA = 6;
 export const MAX_DIAS_ANTELACION = 30;
 
 // getDay(): 0 domingo … 6 sábado. El lunes se cierra para mantenimiento del agua.
+// Si cambia el día de cierre, cambian con él los dos textos de abajo y las dos filas del horario.
 export const DIA_CERRADO = 1;
+export const NOMBRE_DIA_CERRADO = 'Lunes';
+export const AVISO_DIA_CERRADO = 'Los lunes está cerrado';
 
 export const FRANJAS = ['10:00', '11:30', '13:00', '14:30', '16:00', '17:30', '19:00', '20:30'];
 export const DURACION_FRANJA_MIN = 90;
 
 export const HORARIO = [
   { dias: 'Martes a domingo', horas: '10:00 – 22:00' },
-  { dias: 'Lunes', horas: 'Cerrado' },
+  { dias: NOMBRE_DIA_CERRADO, horas: 'Cerrado' },
 ];
 
 export const ZONAS = [

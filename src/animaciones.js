@@ -14,7 +14,7 @@ function montarPortada(animar) {
     aro: portada.querySelector('.aro'),
     animar,
   });
-  if (!agua) portada.classList.add('sin-webgl');
+  if (agua) portada.classList.add('con-webgl');
   return agua;
 }
 
@@ -37,17 +37,15 @@ export function montarAnimaciones() {
     const escala = document.querySelector('.escala');
     const mercurio = document.querySelector('.mercurio');
 
-    // GSAP calcula las posiciones en el orden de creación: la portada fijada va primero
-    // para que el resto cuente con el espacio que añade al fijarse.
     if (animar) {
-      // La portada se queda fija mientras el agua sube y cubre el aro; al llegar arriba empieza el circuito.
+      // La portada se queda fija (sticky en CSS) mientras el agua sube y cubre el aro; al llegar arriba empieza el circuito.
       if (agua) {
         const nivel = { linea: 0.58 };
         gsap.to(nivel, {
           linea: -0.02,
           ease: 'none',
           onUpdate: () => agua.fijarLinea(nivel.linea),
-          scrollTrigger: { trigger: '.portada', start: 'top top', end: '+=100%', scrub: 0.6, pin: true },
+          scrollTrigger: { trigger: '.portada-recorrido', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
         });
       }
 
@@ -84,6 +82,7 @@ export function montarAnimaciones() {
 
     return () => {
       agua?.destruir();
+      document.querySelector('.portada').classList.remove('con-webgl');
       for (const vapor of vapores) vapor.destruir();
     };
   });

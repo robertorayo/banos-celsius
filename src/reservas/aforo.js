@@ -6,6 +6,7 @@ import {
   MAX_PERSONAS_POR_RESERVA,
   MAX_DIAS_ANTELACION,
   DIA_CERRADO,
+  AVISO_DIA_CERRADO,
   FRANJAS,
 } from '../datos/negocio.js';
 
@@ -77,7 +78,7 @@ export function validarReserva(datos, { reservas, ahora, ocupacionBase = 0 }) {
     const dias = diasDesde(ahora, fecha);
     if (dias < 0) errores.fecha = 'Esa fecha ya ha pasado.';
     else if (dias > MAX_DIAS_ANTELACION) errores.fecha = `Se reserva con ${MAX_DIAS_ANTELACION} días de antelación como mucho.`;
-    else if (!estaAbierto(fecha)) errores.fecha = 'Los lunes está cerrado.';
+    else if (!estaAbierto(fecha)) errores.fecha = `${AVISO_DIA_CERRADO}.`;
   }
 
   if (!FRANJAS.includes(datos.franja)) {

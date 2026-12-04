@@ -1,5 +1,9 @@
 {
-  "name": "Ba\u00f1os Celsius",
+  "name": "Baños Celsius",
+  "short_name": "Celsius",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
   "icons": [
     {
       "src": "/icon-192.png",

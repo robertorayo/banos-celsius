@@ -105,8 +105,16 @@ a { color: inherit; }
 /* Portada: el logo convertido en página */
 .portada {
   position: relative; height: 100svh; min-height: 560px; overflow: hidden;
-  /* Respaldo si no hay WebGL: el agua plana bajo la línea de flotación. */
+  /* Agua plana bajo el canvas hasta que el shader pinta su primer cuadro. */
   background: linear-gradient(transparent var(--linea-agua), var(--color-agua) var(--linea-agua));
+}
+/* El recorrido del agua se reserva en CSS y no con el pin de GSAP: el pin añadía 100svh al cargar
+   el JavaScript y empujaba hacia abajo lo que ya se veía (CLS de 0,35 en móvil). Sin JavaScript o con
+   movimiento reducido no hay agua que suba, así que tampoco hay recorrido. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Fondo de agua: al esconderse la barra del móvil la pantalla crece por debajo de la portada (100svh). */
+  .portada-recorrido { height: calc(max(100svh, 560px) + 100svh); background: var(--color-agua); }
+  .portada { position: sticky; top: 0; }
 }
 .aro {
   --diametro: min(70vw, 62svh);
@@ -182,6 +190,11 @@ a { color: inherit; }
   pointer-events: none;
 }
 .vapor-1 { --posicion: 0%; }
+/* Sin el recorrido de la portada (sin JavaScript o con movimiento reducido), el primer vapor subiría sobre
+   el titular y el botón de la portada: empieza en el borde del circuito, donde ambos fondos son agua. */
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .vapor-1 { translate: 0 0; }
+}
 .vapor-2 { --posicion: 33.33%; }
 .vapor-3 { --posicion: 66.66%; }
 .vapor .velo, .vapor canvas {
@@ -255,9 +268,9 @@ a { color: inherit; }
 
 /* Opiniones */
 .opiniones { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--espacio-md); margin-top: var(--espacio-md); }
-.opiniones blockquote { padding-top: 16px; border-top: 4px solid var(--color-terracota); }
+.opiniones figure { padding-top: 16px; border-top: 4px solid var(--color-terracota); }
 .opiniones blockquote p { font-family: var(--fuente-serif); font-size: 21px; line-height: 1.35; }
-.opiniones footer { margin-top: 12px; font-size: 14px; font-weight: 600; }
+.opiniones figcaption { margin-top: 12px; font-size: 14px; font-weight: 600; }
 
 /* Dónde */
 .donde-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); }
@@ -285,7 +298,9 @@ details p { padding-bottom: 18px; max-width: 60ch; }
 .pagina-simple h2 { font-size: 28px; margin: 36px 0 12px; }
 .pagina-simple p, .pagina-simple li { max-width: 65ch; margin-bottom: 12px; }
 
-/* Sin WebGL: el agua plana tapa la parte baja del aro, como en el logo. */
-.portada.sin-webgl::after {
+/* Agua plana que tapa la parte baja del aro, como en el logo. Va por defecto para que sin JavaScript
+   ni WebGL el aro no se vea entero; animaciones.js la quita cuando el shader ya pinta el agua. */
+.portada::after {
   content: ""; position: absolute; inset: var(--linea-agua) 0 0; background: var(--color-agua);
 }
+.portada.con-webgl::after { content: none; }

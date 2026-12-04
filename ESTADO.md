@@ -3,14 +3,12 @@
 ## Pendientes
 
 - Pasar Georgia (logo y titulares) a una fuente libre servida desde la web (Fraunces o Source Serif) y el logo a trazos.
-- Probar en un dispositivo con «reducir movimiento» activado (no se pudo emular en el navegador integrado).
-- Medir rendimiento (LCP, INP, CLS) en el navegador integrado antes de publicar, sobre todo en móvil, por el shader y los tres canvas de vapor.
+- Probar en un dispositivo real con «reducir movimiento» activado (en las DevTools ya se ve bien: sin recorrido sticky y con el primer vapor fuera de la portada).
+- Medir INP y fluidez del scroll en un móvil real (shader y tres canvas de vapor). En traza de móvil emulado (CPU ×4, 4G lento): LCP 1,6 s y CLS 0. Lo que más pesa en el LCP es el CSS que bloquea el renderizado (~0,5 s).
+- `esReserva` (`almacen.js`) solo comprueba tipos: acepta `personas` negativas o franjas inventadas desde `localStorage`, que alteran el aforo de la demo. Validar formato de fecha, franja en `FRANJAS` y personas entre 1 y el máximo, con test.
+- Probar en un móvil real el final del tramo fijo de la portada (ScrollTrigger mide con `innerHeight` y el CSS con `svh`) y en un Safari 16, sin `@media (scripting)`.
 - Repasar a mano el contenido inventado (precios, textos de zonas, opiniones, preguntas) si se quiere otro tono.
-- Bajar el CLS de la portada (0,35 en Lighthouse móvil; objetivo < 0,1): grabar una traza de rendimiento para ver qué se mueve; lo más probable es el pin de ScrollTrigger al cargar GSAP.
 - Al desplegar en Vercel (`banos-celsius.vercel.app`): `canonical`, `og:url` y `og:image` absolutos, cabecera HSTS en `vercel.json`, y comprobar en la vista previa que la CSP no bloquea nada y que `404.html` responde 404.
-- Igualar la cabecera de las páginas legales y la 404 con la portada (`apple-touch-icon`, `manifest`, `theme-color`) y completar `site.webmanifest` (`short_name`, `start_url`, `lang`).
-- Sin JavaScript el aro de la portada se ve entero: hacer que la capa de agua de `.sin-webgl` sea la opción por defecto.
-- Menores: la regla del lunes está repetida (`DIA_CERRADO`, horario y dos mensajes); la autoría de las opiniones va dentro del `blockquote` (pasar a `figure` y `figcaption`); tests de `leerReservas` con datos manipulados y de `formatearEuros` con negativos.
 - Propuestas de `claude-automation-recommender` sin decidir: `.claude/launch.json` con el servidor de desarrollo en un puerto fijo y GitHub Actions con `npm run check` en `develop` y en las PR a `main`.
 
 ## Decisiones
@@ -25,5 +23,6 @@
 - **No se indexa** (`noindex` en las páginas y en `vercel.json`): al ser un negocio inventado, nadie debe encontrarlo en Google como si fuera real. Por eso no hay `sitemap.xml` ni JSON-LD.
 - **De `identidad/` solo va al repo el kit aprobado**, sin las copias de los iconos de `public/` ni los PNG de favicon que no usa nadie. Los conceptos, lockups y renders descartados se quedan en local (`.gitignore`).
 - **Logo «Línea de flotación»:** el ° medio sumergido, terracota arriba (calor) y verde azulado abajo (agua). Guía en `identidad/kit/GUIA.md`.
+- **Portada fija con `position: sticky` y no con el pin de GSAP:** el pin añadía 100svh al cargar el JavaScript y desplazaba el vapor ya visible (CLS 0,35). El recorrido lo reserva el CSS con `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`; GSAP solo mueve el agua. Sin WebGL la portada sigue fija ese tramo, con el agua plana quieta.
 - **Diseño:** portada del boceto B, termómetro fijo del A y bandas del B fundidas con vapor (velo, niebla con textura y gotas). Detalle en `DISENO.md`.
 - **Paleta:** terracota `#A4472A`, agua fría `#2C6E6A`, vapor `#E6DED2`, bruma `#EADFD5`, neblina `#F4EEE4`, tinta `#231F1C`. Nada de verde con blanco como pareja principal (marca de bebidas Celsius).

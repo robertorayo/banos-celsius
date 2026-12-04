@@ -1,4 +1,6 @@
-import { FRANJAS, MAX_DIAS_ANTELACION, MAX_PERSONAS_POR_RESERVA } from '../datos/negocio.js';
+import {
+  AVISO_DIA_CERRADO, FRANJAS, MAX_DIAS_ANTELACION, MAX_PERSONAS_POR_RESERVA,
+} from '../datos/negocio.js';
 import {
   aTextoFecha, estaAbierto, fechaLocal, franjaYaEmpezada, ocupacionSimulada, plazasLibres, validarReserva,
 } from './aforo.js';
@@ -51,7 +53,7 @@ export function montarFormulario() {
       return;
     }
     if (!estaAbierto(fecha)) {
-      selector.append(opcion('', 'Los lunes está cerrado'));
+      selector.append(opcion('', AVISO_DIA_CERRADO));
       return;
     }
     selector.append(opcion('', 'Elige una franja'));
