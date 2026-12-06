@@ -14,6 +14,8 @@
 
 ## Decisiones
 
+- **README para el escaparate de GitHub:** logo del kit (versión negativa en tema oscuro con `<picture>`), insignias en tinta y terracota y capturas en `docs/img/`, como los README del agente de citas y Shenron.
+
 - **Negocio ficticio para portfolio:** Baños Celsius, baño de vapor y sauna de barrio en València. Lema «de 4 a 90 grados» (piscina fría 4 °C, caliente 42 °C, sauna 90 °C).
 - **Formulario de muestra:** no hace falta que funcione como uno real, así que no se cubren el envío sin JavaScript, los fallos de `localStorage` ni el guardado del correo. Si algún día pasa a un negocio real, lo primero es validar en servidor y revisar esos tres puntos.
 - **Despliegue:** Vercel en `banos-celsius.vercel.app`, sin dominio propio (negocio ficticio y sin indexar). Repo `banos-celsius` con `main` por defecto (producción) y el trabajo en `develop` (vistas previas).
