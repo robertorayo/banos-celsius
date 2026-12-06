@@ -33,9 +33,9 @@ Los cuatro pasan AA para texto normal (4,5 : 1) sobre Neblina y sobre blanco.
 
 ## Tipografía
 
-El logotipo y el lema usan **Georgia** (regular y cursiva), de forma provisional y como texto vivo.
+El logotipo y el lema usan **Fraunces** (licencia OFL) en peso 400, regular y cursiva, con el tamaño óptico ajustado al cuerpo de cada texto. En los SVG del kit van **convertidos a trazos**, así que se ven igual sin la fuente instalada. La web usa la misma Fraunces para titulares y números.
 
-Pendiente: Georgia es de Microsoft y su licencia no está pensada para logos. Antes de dar la marca por cerrada, pasar el nombre a una fuente libre (OFL) parecida, por ejemplo Fraunces o Source Serif, y convertirlo a trazos para no depender de la fuente instalada.
+Las diapositivas de `diapositivas/` y `presentacion.html` son de la presentación de conceptos y siguen en Georgia: no se usan como logo.
 
 ## Espacio de respeto y tamaños mínimos
 

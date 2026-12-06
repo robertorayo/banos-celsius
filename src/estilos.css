@@ -1,3 +1,14 @@
+/* Fraunces con eje de tamaño óptico: los números enormes y el texto pequeño usan cada uno su dibujo. */
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+
+/* Georgia ajustada a las medidas de Fraunces para que el texto no salte al cambiar de fuente. */
+@font-face {
+  font-family: "Fraunces respaldo";
+  src: local("Georgia");
+  size-adjust: 92%;
+}
+
 :root {
   --color-terracota: #A4472A;
   --color-agua: #2C6E6A;
@@ -6,14 +17,17 @@
   --color-neblina: #F4EEE4;
   --color-tinta: #231F1C;
 
-  --fuente-serif: Georgia, "Times New Roman", serif;
+  --fuente-serif: "Fraunces Variable", "Fraunces respaldo", Georgia, serif;
   --fuente-texto: system-ui, "Segoe UI", sans-serif;
 
   --espacio-sm: 12px;
   --espacio-md: 24px;
   --espacio-lg: clamp(24px, 4vw, 56px);
 
-  --alto-barra: 68px;
+  --hueco-barra: 12px;
+  --alto-capsula: 58px;
+  /* Lo que tapa la barra flotante: el hueco de arriba, la cápsula y otro hueco por debajo. */
+  --alto-barra: calc(var(--alto-capsula) + 2 * var(--hueco-barra));
   /* Altura de la línea de flotación en la portada, como en el logo. */
   --linea-agua: 58%;
   --alto-vapor: 36svh;
@@ -32,6 +46,10 @@ body {
   color: var(--color-tinta);
   background: var(--color-neblina);
 }
+
+/* Los aros decorativos asoman más allá del borde: main los recorta sin crear contenedor de scroll
+   (los sticky siguen funcionando). En body no sirve: se traslada al viewport y el móvil ensancha la página. */
+main { overflow-x: clip; }
 
 h1, h2, h3 { font-family: var(--fuente-serif); font-weight: 400; line-height: 1.05; }
 a { color: inherit; }
@@ -59,44 +77,101 @@ a { color: inherit; }
 .boton-claro:hover { background: #fff; }
 .boton-oscuro { background: var(--color-tinta); color: var(--color-neblina); }
 .boton-oscuro:hover { background: var(--color-terracota); }
-.boton-borde { padding: 9px 18px; border-color: var(--color-tinta); color: var(--color-tinta); }
-.boton-borde:hover { background: var(--color-tinta); color: var(--color-neblina); }
 
-/* Barra superior: fondo translúcido para no perder contraste sobre la portada ni sobre las bandas */
+/* Barra superior: cápsula flotante, como la del termómetro. El fondo translúcido mantiene el
+   contraste sobre la portada y sobre las bandas. */
 .barra {
-  position: fixed; inset: 0 0 auto; z-index: 10; height: var(--alto-barra);
-  display: flex; align-items: center; gap: 28px; padding: 0 var(--espacio-lg);
-  background: #F4EEE4d9; backdrop-filter: blur(12px);
+  position: fixed; top: var(--hueco-barra); left: 50%; z-index: 10;
+  width: min(1180px, calc(100% - 2 * var(--hueco-barra))); height: var(--alto-capsula);
+  display: flex; align-items: center; gap: 6px; padding: 0 6px 0 18px;
+  border-radius: 999px;
+  background: #F4EEE4d1; backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 0 0 1px #231F1C1f, 0 14px 34px -14px #231F1C66;
   font-size: 15px;
+  translate: -50% 0;
 }
 .marca {
   display: flex; align-items: center; gap: 10px; margin-right: auto;
   font-family: var(--fuente-serif); font-size: 21px; text-decoration: none;
+  font-variation-settings: "opsz" 24;
 }
-.menu { display: flex; gap: 28px; }
-.menu a { text-decoration: none; }
-.menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.menu-boton { display: none; }
-
+.marca svg { transition: rotate 600ms cubic-bezier(.2, .7, .2, 1); }
+.marca:hover svg { rotate: -12deg; }
 .marca span { white-space: nowrap; }
 
-@media (max-width: 760px) {
-  .barra { gap: 10px; padding: 0 16px; }
+.menu { position: relative; display: flex; gap: 2px; margin-right: 10px; }
+.menu a {
+  position: relative; z-index: 1; padding: 9px 16px; border-radius: 999px;
+  text-decoration: none; font-weight: 500;
+  transition: color 300ms ease-out, background-color 250ms ease-out;
+}
+.menu a:hover { background: #231F1C12; }
+.menu a[aria-current="true"] { color: var(--color-neblina); }
+.menu a[aria-current="true"]:hover { background: none; }
+/* La píldora oscura que se desliza hasta la sección en la que estás; la coloca menu.js. */
+.menu-indicador {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px;
+  background: var(--color-tinta); opacity: 0;
+  translate: var(--indicador-x, 0) 0; width: var(--indicador-ancho, 0);
+  transition: translate 450ms cubic-bezier(.2, .7, .2, 1), width 450ms cubic-bezier(.2, .7, .2, 1), opacity 250ms ease-out;
+}
+.menu-indicador.visible { opacity: 1; }
+.menu-boton { display: none; }
+
+.barra .boton-reservar {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 20px; border: 0; border-radius: 999px;
+  background: var(--color-terracota); color: var(--color-neblina);
+}
+.boton-reservar svg { transition: translate 250ms ease-out; }
+.barra .boton-reservar:hover { background: var(--color-tinta); color: var(--color-neblina); }
+.boton-reservar:hover svg { translate: 3px 0; }
+
+/* Lectura de la página: una línea fina en el borde inferior de la cápsula, ligada al scroll. */
+@supports (animation-timeline: scroll()) {
+  .barra::after {
+    content: ""; position: absolute; left: 28px; right: 28px; bottom: 0; height: 2px; border-radius: 2px;
+    background: var(--color-terracota); transform-origin: left; scale: 0 1;
+    animation: progreso-lectura linear both; animation-timeline: scroll(root);
+  }
+}
+@keyframes progreso-lectura { to { scale: 1 1; } }
+
+@media (max-width: 860px) {
+  .barra { gap: 6px; padding-left: 14px; }
   .marca { font-size: 18px; gap: 8px; }
-  .barra .boton-borde { padding: 9px 12px; }
+  .barra .boton-reservar { padding: 10px 14px; }
   .menu-boton {
-    display: block; padding: 9px 14px; border: 1.5px solid var(--color-tinta);
+    display: block; padding: 9px 14px; border: 1.5px solid #231F1C40; border-radius: 999px;
     background: none; font: 600 15px var(--fuente-texto); color: var(--color-tinta); cursor: pointer;
   }
+  .menu-boton[aria-expanded="true"] { background: var(--color-tinta); border-color: var(--color-tinta); color: var(--color-neblina); }
   .menu {
-    position: absolute; top: var(--alto-barra); left: 0; right: 0;
-    flex-direction: column; gap: 0; padding: 8px var(--espacio-lg) 20px;
-    background: var(--color-neblina); border-bottom: 1.5px solid var(--color-tinta);
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0; margin: 0;
+    flex-direction: column; gap: 2px; padding: 10px;
+    border-radius: 28px; background: var(--color-neblina);
+    box-shadow: 0 0 0 1px #231F1C1f, 0 18px 40px -16px #231F1C80;
   }
-  .menu a { padding: 12px 0; font-size: 18px; }
+  .menu a { padding: 14px 18px; font-size: 18px; }
   .menu:not(.abierto) { display: none; }
+  .menu-indicador { display: none; }
+  .menu a[aria-current="true"] { color: inherit; background: #231F1C12; }
   /* El botón solo funciona con JavaScript: hasta que menu.js lo muestra, no ocupa sitio. */
   .menu-boton[hidden] { display: none; }
+}
+@media (max-width: 480px) {
+  .barra { padding-left: 12px; }
+  .marca { font-size: 17px; }
+  .menu-boton { padding: 9px 12px; }
+  .barra .boton-reservar { padding: 10px 13px; }
+  .boton-reservar svg { display: none; }
+}
+/* En los móviles más estrechos no caben las tres piezas: queda el símbolo, que sigue llevando a inicio. */
+@media (max-width: 360px) {
+  .marca span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-indicador, .marca svg { transition: none; }
 }
 
 /* Portada: el logo convertido en página */
@@ -210,35 +285,90 @@ a { color: inherit; }
 .banda .num {
   font-family: var(--fuente-serif); font-size: clamp(88px, 14vw, 200px);
   line-height: .8; letter-spacing: -.04em; font-variant-numeric: tabular-nums;
+  /* Con el tamaño óptico máximo los trazos finos casi desaparecen sobre el color de la banda. */
+  font-variation-settings: "opsz" 40;
 }
 .b90 { color: var(--color-tinta); --tinte: var(--color-tinta); }
 
 /* Ficha de cada zona: cristal empañado, como el vapor de las transiciones. El velo es siempre
    oscuro: uno claro bajaba el contraste del texto claro sobre terracota y agua por debajo de AA. */
 .ficha {
-  max-width: 520px; padding: clamp(22px, 3vw, 36px);
+  position: relative;
+  max-width: 500px; padding: clamp(22px, 2.6vw, 34px);
   background: color-mix(in srgb, var(--color-tinta) 15%, transparent);
   border: 1px solid color-mix(in srgb, var(--tinte) 28%, transparent);
   backdrop-filter: blur(6px);
+  /* Esquina con muesca: la ficha parece una etiqueta colgada en la zona. */
+  box-shadow: 14px 14px 0 -1px color-mix(in srgb, var(--color-tinta) 18%, transparent);
+}
+/* Número del paso, grande y solo en contorno, saliendo por la esquina de la ficha. */
+.ficha-numero {
+  position: absolute; top: 0; right: clamp(16px, 3vw, 36px); translate: 0 -52%;
+  font: 400 clamp(64px, 6.6vw, 100px)/1 var(--fuente-serif); font-variation-settings: "opsz" 144;
+  color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--tinte) 70%, transparent);
+  letter-spacing: -.04em; pointer-events: none;
+}
+.ficha-cabecera { display: flex; align-items: center; gap: 14px; }
+.ficha-icono {
+  flex: none; width: 40px; height: 40px;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+/* El vaho del icono sube despacio en bucle, como el de las piscinas. */
+@media (prefers-reduced-motion: no-preference) {
+  .ficha-icono .vaho { animation: vaho 3.2s ease-in-out infinite; }
+  .ficha-icono .vaho:nth-child(2) { animation-delay: -1.1s; }
+  .ficha-icono .vaho:nth-child(3) { animation-delay: -2.2s; }
+}
+@keyframes vaho {
+  0% { translate: 0 4px; opacity: 0; }
+  35%, 65% { opacity: 1; }
+  100% { translate: 0 -5px; opacity: 0; }
 }
 .ficha-paso {
-  display: flex; align-items: center; gap: 10px;
+  display: inline-flex; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tinte) 45%, transparent);
   font: 600 14px var(--fuente-texto);
 }
-.ficha-paso::before { content: ""; width: 24px; height: 1.5px; background: currentColor; }
-.ficha h3 { margin: 14px 0 12px; font-size: clamp(32px, 4vw, 52px); }
-.ficha-texto { font-size: 19px; line-height: 1.5; }
+.ficha h3 {
+  margin: 16px 0 10px; font-size: clamp(34px, 3.8vw, 54px); line-height: .95; letter-spacing: -.02em;
+  font-variation-settings: "opsz" 144;
+}
+.ficha-texto { font-size: 18px; line-height: 1.45; }
 .ficha-datos {
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--espacio-md);
-  margin-top: 22px; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--tinte) 30%, transparent);
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--tinte) 30%, transparent);
 }
 .ficha-datos dt { font-size: 13px; font-weight: 600; }
-.ficha-datos dd { margin: 4px 0 0; font-family: var(--fuente-serif); font-size: 22px; }
-.ficha-consejo {
-  margin-top: 20px; padding-left: 14px; border-left: 3px solid currentColor;
-  font-family: var(--fuente-serif); font-style: italic; font-size: 18px; line-height: 1.4;
+.ficha-datos dd {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin: 2px 0 0; font-family: var(--fuente-serif); font-size: 21px;
 }
-.ficha-consejo strong { display: block; margin-bottom: 2px; font: 600 13px var(--fuente-texto); font-style: normal; }
+/* Cuánto se está en cada zona sobre los 12 minutos de la más larga. En la sauna la parte
+   clara es el margen de 8 a 12 minutos. */
+.ficha-reloj {
+  --minimo: 0; --maximo: 0;
+  position: relative; display: block; flex-basis: 100%; height: 6px; margin-top: 4px; border-radius: 3px;
+  overflow: hidden; background: color-mix(in srgb, var(--tinte) 18%, transparent);
+}
+.ficha-reloj i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 3px; transform-origin: left; }
+.ficha-reloj .reloj-fijo { width: calc(var(--minimo) / 12 * 100%); background: currentColor; }
+.ficha-reloj .reloj-margen {
+  left: calc(var(--minimo) / 12 * 100%); width: calc((var(--maximo) - var(--minimo)) / 12 * 100%);
+  background: color-mix(in srgb, currentColor 45%, transparent);
+}
+.b42 .ficha-reloj { --minimo: 10; --maximo: 10; }
+.b4 .ficha-reloj { --minimo: 1; --maximo: 1; }
+.b90 .ficha-reloj { --minimo: 8; --maximo: 12; }
+.ficha-datos .ficha-destino { display: block; }
+.sin-corte { white-space: nowrap; }
+.ficha-flecha { margin-left: 8px; vertical-align: -.12em; }
+.ficha-consejo {
+  display: grid; gap: 2px; margin-top: 18px; padding: 12px 16px;
+  background: color-mix(in srgb, var(--color-tinta) 20%, transparent);
+  border-left: 3px solid currentColor;
+  font-family: var(--fuente-serif); font-style: italic; font-size: 16.5px; line-height: 1.4;
+}
+.ficha-consejo strong { font: 600 13px var(--fuente-texto); font-style: normal; }
 
 .vapor {
   position: absolute; left: 0; right: 0; z-index: 1;
@@ -273,36 +403,96 @@ a { color: inherit; }
   .ficha-texto { font-size: 17px; }
 }
 
-/* Cinta: el lema y las tres temperaturas pasando en bucle entre el circuito y el resto de la página. */
+/* Cinta: dos bandas inclinadas que se cruzan y corren en sentidos contrarios entre el circuito y el
+   resto. Va sin pausa por decisión de diseño; con movimiento reducido se queda quieta. El fondo va de la
+   neblina con la que acaba el circuito a la bruma con la que empiezan los masajes, sin corte. */
 .cinta {
-  position: relative; overflow: hidden; padding: 22px 0 40px; /* abajo, sitio para el botón de pausa */
+  position: relative; overflow: clip; padding: clamp(56px, 8vw, 110px) 0;
+  background: linear-gradient(var(--color-neblina), var(--color-bruma));
+}
+.cinta-banda {
+  position: relative; width: 112%; margin-left: -6%;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.cinta-a {
+  z-index: 1; rotate: -3deg; padding: 14px 0;
   background: var(--color-tinta); color: var(--color-neblina);
+  box-shadow: 0 18px 40px -18px #231F1C99;
 }
-.cinta-pista { display: flex; width: max-content; animation: cinta 48s linear infinite; }
-.cinta:hover .cinta-pista, .cinta.pausada .cinta-pista { animation-play-state: paused; }
-.cinta-pausa {
-  position: absolute; z-index: 1; right: 0; bottom: 0;
-  min-height: 32px; padding: 0 12px; border: 1px solid #F4EEE48C; border-width: 1px 0 0 1px; border-top-left-radius: 6px;
-  background: var(--color-tinta); color: var(--color-neblina); font: 600 13px var(--fuente-texto); cursor: pointer;
+.cinta-b {
+  rotate: 2.2deg; margin-top: 6px; padding: 12px 0;
+  background: var(--color-terracota); color: var(--color-neblina);
 }
-.cinta-pausa[aria-pressed="true"] { background: var(--color-neblina); color: var(--color-tinta); }
+.cinta-pista { display: flex; width: max-content; animation: cinta 46s linear infinite; }
+.cinta-b .cinta-pista { animation-duration: 38s; animation-direction: reverse; }
 .cinta-grupo {
-  display: flex; align-items: center; gap: .5em; padding-right: .5em; flex: none; white-space: nowrap;
-  font-family: var(--fuente-serif); font-size: clamp(40px, 7vw, 96px); line-height: 1.05; letter-spacing: -.02em;
+  display: flex; align-items: center; gap: .45em; padding-right: .45em; flex: none; white-space: nowrap;
+  font-family: var(--fuente-serif); font-size: clamp(40px, 6.4vw, 92px); line-height: 1.05; letter-spacing: -.02em;
+  font-variation-settings: "opsz" 144;
 }
-.cinta-grupo i { font-style: normal; color: var(--color-terracota); }
+.cinta-b .cinta-grupo { font-size: clamp(26px, 3.6vw, 48px); font-style: italic; }
+.cinta-grupo .hueca { color: transparent; -webkit-text-stroke: 1.5px var(--color-neblina); }
+@supports not (-webkit-text-stroke: 1px) { .cinta-grupo .hueca { color: inherit; } }
+.cinta-b .hueca { -webkit-text-stroke-width: 1px; }
+/* Separador: el símbolo del logo en pequeño, aro arriba y agua abajo. */
+.cinta-grupo i {
+  position: relative; flex: none; width: .56em; height: .5em; translate: 0 -.04em;
+}
+/* Proporciones del símbolo: el agua es más ancha que el aro y tapa su tercio de abajo. */
+.cinta-grupo i::before {
+  content: ""; position: absolute; left: .07em; top: 0; width: .42em; aspect-ratio: 1; border-radius: 50%;
+  border: .1em solid var(--color-terracota);
+}
+.cinta-grupo i::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: .17em; background: var(--color-agua);
+}
+.cinta-b .cinta-grupo i::before { border-color: var(--color-neblina); }
+.cinta-b .cinta-grupo i::after { background: var(--color-tinta); }
 @keyframes cinta { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .cinta-pista { animation: none; } .cinta-pausa { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cinta-pista { animation: none; } }
 
 /* Secciones de contenido: cada una con un color de la paleta a todo el ancho.
-   border-image pinta el fondo fuera de la columna de 1100px sin envoltorios en el HTML. */
+   border-image pinta el fondo fuera de la columna de 1100px sin envoltorios en el HTML.
+   Arriba, cada sección se funde desde el color de la anterior. Los nueve puntos siguen una curva
+   smoothstep: la pendiente empieza y acaba en cero y no se ve dónde empieza ni dónde acaba el
+   degradado (con pocos puntos en línea recta, cada cambio de pendiente se ve como un escalón). */
 .seccion {
   --fondo-seccion: var(--color-neblina);
+  --fondo-anterior: var(--fondo-seccion);
+  --fundido: clamp(200px, 26vw, 380px);
+  /* El texto empieza cuando el fondo ya lleva cerca del 90 % de su color: contraste de sobra. */
+  --inicio-texto: calc(var(--fundido) * .78);
+  position: relative; isolation: isolate;
   max-width: 1100px; margin: 0 auto;
-  padding: clamp(64px, 10vw, 128px) var(--espacio-lg);
-  border-image: conic-gradient(var(--fondo-seccion) 0 0) fill 0 // 0 100vw;
+  padding: calc(var(--inicio-texto) + clamp(8px, 2vw, 32px)) var(--espacio-lg) clamp(48px, 6vw, 88px);
+  border-image: linear-gradient(
+    var(--fondo-anterior) calc(var(--fundido) * 0),
+    color-mix(in oklab, var(--fondo-anterior) 95.7%, var(--fondo-seccion)) calc(var(--fundido) * 0.125),
+    color-mix(in oklab, var(--fondo-anterior) 84.4%, var(--fondo-seccion)) calc(var(--fundido) * 0.25),
+    color-mix(in oklab, var(--fondo-anterior) 68.4%, var(--fondo-seccion)) calc(var(--fundido) * 0.375),
+    color-mix(in oklab, var(--fondo-anterior) 50.0%, var(--fondo-seccion)) calc(var(--fundido) * 0.5),
+    color-mix(in oklab, var(--fondo-anterior) 31.6%, var(--fondo-seccion)) calc(var(--fundido) * 0.625),
+    color-mix(in oklab, var(--fondo-anterior) 15.6%, var(--fondo-seccion)) calc(var(--fundido) * 0.75),
+    color-mix(in oklab, var(--fondo-anterior) 4.3%, var(--fondo-seccion)) calc(var(--fundido) * 0.875),
+    var(--fondo-seccion) calc(var(--fundido) * 1)
+  ) fill 0 // 0 100vw;
 }
-.seccion > h2 { font-size: clamp(40px, 6vw, 80px); margin-bottom: var(--espacio-md); }
+/* El aro del logo, enorme y tenue, asomando por un lado; su desfase lo mueve GSAP con el scroll. */
+.seccion-masajes::after, .seccion-opiniones::after, .seccion-donde::after {
+  content: ""; position: absolute; z-index: -1; top: 55%; right: -14vw;
+  width: clamp(320px, 42vw, 640px); aspect-ratio: 1; border-radius: 50%;
+  border: clamp(44px, 6.4vw, 96px) solid color-mix(in srgb, currentColor 7%, transparent);
+  translate: 0 calc(-50% + var(--desfase, 0px)); pointer-events: none;
+  /* La sección siguiente se pinta encima: el aro se desvanece antes de que lo corte. */
+  mask-image: linear-gradient(#000 35%, transparent 75%);
+}
+.seccion-masajes::after { border-color: color-mix(in srgb, var(--color-terracota) 10%, transparent); }
+.seccion-opiniones::after { top: 40%; right: auto; left: -16vw; }
+.seccion-donde::after { top: 78%; }
+.seccion > h2 {
+  font-size: clamp(44px, 7vw, 96px); line-height: .95; letter-spacing: -.025em; margin-bottom: var(--espacio-md);
+  font-variation-settings: "opsz" 96;
+}
 .entradilla { max-width: 56ch; font-size: 19px; margin-bottom: var(--espacio-md); }
 .nota { font-size: 14px; opacity: .8; }
 
@@ -322,15 +512,15 @@ a { color: inherit; }
 .seccion-masajes .tarifas-lista li, .seccion-tarifas .tarifas-lista li {
   display: flex; flex-direction: column; gap: 8px; min-height: 240px; padding: 28px;
   border: 1.5px solid var(--color-tinta);
-  transition: translate 250ms ease-out, box-shadow 250ms ease-out;
+  transition: translate 300ms cubic-bezier(.2, .7, .2, 1), rotate 300ms cubic-bezier(.2, .7, .2, 1), box-shadow 300ms ease-out;
 }
 .seccion-masajes .tarifa-precio, .seccion-tarifas .tarifa-precio { margin-top: auto; font-size: 40px; }
 @media (hover: hover) {
-  .seccion-masajes .tarifas-lista li:hover, .seccion-tarifas .tarifas-lista li:hover { translate: -4px -4px; }
+  .seccion-masajes .tarifas-lista li:hover, .seccion-tarifas .tarifas-lista li:hover { translate: -6px -6px; rotate: -.6deg; }
   .seccion-masajes .tarifas-lista li:hover { box-shadow: 8px 8px 0 var(--color-terracota); }
 }
 
-.seccion-masajes { --fondo-seccion: var(--color-bruma); }
+.seccion-masajes { --fondo-seccion: var(--color-bruma); --fondo-anterior: var(--color-bruma); --fundido: 0px; }
 .seccion-masajes .tarifas-lista li { background: var(--color-neblina); }
 /* La duración es lo que distingue un masaje de otro: va en grande. */
 .seccion-masajes .tarifa-detalle {
@@ -338,7 +528,8 @@ a { color: inherit; }
 }
 .seccion-masajes .tarifa-precio { color: var(--color-tinta); }
 
-.seccion-tarifas { --fondo-seccion: var(--color-tinta); color: var(--color-neblina); }
+.seccion-tarifas { --fondo-seccion: var(--color-tinta); --fondo-anterior: var(--color-bruma); color: var(--color-neblina); }
+.reservar { --fondo-anterior: var(--color-tinta); }
 .seccion-tarifas .tarifas-lista { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .seccion-tarifas .tarifas-lista li { border-color: #F4EEE459; }
 .seccion-tarifas .tarifa-precio { color: var(--color-neblina); }
@@ -401,10 +592,19 @@ a { color: inherit; }
 .mis-reservas button:hover { background: var(--color-tinta); color: var(--color-neblina); }
 
 /* Opiniones */
-.seccion-opiniones { --fondo-seccion: var(--color-terracota); color: var(--color-neblina); }
+.seccion-opiniones { --fondo-seccion: var(--color-terracota); --fondo-anterior: var(--color-neblina); color: var(--color-neblina); }
 .seccion-opiniones .nota { opacity: 1; }
 .opiniones { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-md); margin-top: var(--espacio-md); }
-.opiniones figure { position: relative; isolation: isolate; overflow: hidden; padding: 84px 28px 28px; background: #231F1C26; }
+.opiniones figure {
+  position: relative; isolation: isolate; overflow: hidden; padding: 84px 28px 28px; background: #231F1C2e;
+  box-shadow: 10px 10px 0 #231F1C33;
+  rotate: var(--giro, 0deg); transition: rotate 400ms cubic-bezier(.2, .7, .2, 1), translate 400ms cubic-bezier(.2, .7, .2, 1);
+}
+.opiniones figure:nth-child(1) { --giro: -1.6deg; }
+.opiniones figure:nth-child(2) { --giro: 1.2deg; translate: 0 18px; }
+.opiniones figure:nth-child(3) { --giro: -.8deg; }
+@media (hover: hover) { .opiniones figure:hover { --giro: 0deg; translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .opiniones figure { transition: none; } }
 /* Comilla enorme de marca de agua en la esquina, detrás del texto; la cita ya lleva las suyas. */
 .opiniones figure::before {
   content: "»"; position: absolute; z-index: -1; top: -20px; right: 18px;
@@ -414,7 +614,36 @@ a { color: inherit; }
 .opiniones figcaption { margin-top: 16px; font-size: 14px; font-weight: 600; }
 
 /* Dónde */
-.seccion-donde { --fondo-seccion: var(--color-agua); color: var(--color-neblina); }
+/* De terracota a agua se pasa por la bruma, como en el vapor del circuito: la mezcla directa sale marrón. */
+.seccion-donde {
+  --fondo-seccion: var(--color-agua); --fondo-anterior: var(--color-terracota);
+  --fundido: clamp(300px, 38vw, 540px);
+  /* Cada mitad tiene su propia curva y llega a la bruma con pendiente cero: queda una franja
+     de vapor y no una raya. El tramo final va de bruma a agua, así que con texto claro hace falta
+     esperar a casi el final. */
+  --inicio-texto: calc(var(--fundido) * .94);
+  color: var(--color-neblina);
+  border-image: linear-gradient(
+    var(--color-terracota) calc(var(--fundido) * 0),
+    color-mix(in oklab, var(--color-terracota) 95.7%, var(--color-bruma)) calc(var(--fundido) * 0.0625),
+    color-mix(in oklab, var(--color-terracota) 84.4%, var(--color-bruma)) calc(var(--fundido) * 0.125),
+    color-mix(in oklab, var(--color-terracota) 68.4%, var(--color-bruma)) calc(var(--fundido) * 0.1875),
+    color-mix(in oklab, var(--color-terracota) 50.0%, var(--color-bruma)) calc(var(--fundido) * 0.25),
+    color-mix(in oklab, var(--color-terracota) 31.6%, var(--color-bruma)) calc(var(--fundido) * 0.3125),
+    color-mix(in oklab, var(--color-terracota) 15.6%, var(--color-bruma)) calc(var(--fundido) * 0.375),
+    color-mix(in oklab, var(--color-terracota) 4.3%, var(--color-bruma)) calc(var(--fundido) * 0.4375),
+    var(--color-bruma) calc(var(--fundido) * 0.5),
+    color-mix(in oklab, var(--color-bruma) 95.7%, var(--color-agua)) calc(var(--fundido) * 0.5625),
+    color-mix(in oklab, var(--color-bruma) 84.4%, var(--color-agua)) calc(var(--fundido) * 0.625),
+    color-mix(in oklab, var(--color-bruma) 68.4%, var(--color-agua)) calc(var(--fundido) * 0.6875),
+    color-mix(in oklab, var(--color-bruma) 50.0%, var(--color-agua)) calc(var(--fundido) * 0.75),
+    color-mix(in oklab, var(--color-bruma) 31.6%, var(--color-agua)) calc(var(--fundido) * 0.8125),
+    color-mix(in oklab, var(--color-bruma) 15.6%, var(--color-agua)) calc(var(--fundido) * 0.875),
+    color-mix(in oklab, var(--color-bruma) 4.3%, var(--color-agua)) calc(var(--fundido) * 0.9375),
+    var(--color-agua) calc(var(--fundido) * 1)
+  ) fill 0 // 0 100vw;
+}
+.seccion-preguntas { --fondo-anterior: var(--color-agua); }
 .donde-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-lg); align-items: start; }
 address { font-style: normal; font-family: var(--fuente-serif); font-size: clamp(24px, 3vw, 34px); line-height: 1.35; }
 address strong { font-weight: 400; color: var(--color-bruma); }
@@ -445,6 +674,21 @@ details p { padding-bottom: 22px; max-width: 60ch; font-size: 18px; }
 .pie {
   display: grid; gap: 8px; padding: var(--espacio-lg);
   background: var(--color-tinta); color: var(--color-neblina);
+}
+main + .pie {
+  --fundido: clamp(200px, 26vw, 380px);
+  padding-top: calc(var(--fundido) * .82 + 24px);
+  background: linear-gradient(
+    var(--color-neblina) calc(var(--fundido) * 0),
+    color-mix(in oklab, var(--color-neblina) 95.7%, var(--color-tinta)) calc(var(--fundido) * 0.125),
+    color-mix(in oklab, var(--color-neblina) 84.4%, var(--color-tinta)) calc(var(--fundido) * 0.25),
+    color-mix(in oklab, var(--color-neblina) 68.4%, var(--color-tinta)) calc(var(--fundido) * 0.375),
+    color-mix(in oklab, var(--color-neblina) 50.0%, var(--color-tinta)) calc(var(--fundido) * 0.5),
+    color-mix(in oklab, var(--color-neblina) 31.6%, var(--color-tinta)) calc(var(--fundido) * 0.625),
+    color-mix(in oklab, var(--color-neblina) 15.6%, var(--color-tinta)) calc(var(--fundido) * 0.75),
+    color-mix(in oklab, var(--color-neblina) 4.3%, var(--color-tinta)) calc(var(--fundido) * 0.875),
+    var(--color-tinta) calc(var(--fundido) * 1)
+  );
 }
 .pie nav { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 8px; }
 

@@ -1,9 +1,10 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import { crearAgua } from './portada/agua.js';
 import { crearVapor } from './circuito/vapor.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const GRADOS_MAXIMOS = 90;
 const GRADOS_REPOSO = 42;
@@ -40,6 +41,7 @@ export function montarAnimaciones() {
     const termometro = document.querySelector('.termometro');
     const mercurio = document.querySelector('.mercurio');
     const lectura = document.querySelector('.lectura');
+    const divisiones = [];
 
     if (animar) {
       // La portada se queda fija (sticky en CSS) mientras el agua sube y cubre el aro; al llegar arriba empieza el circuito.
@@ -67,8 +69,8 @@ export function montarAnimaciones() {
         .fromTo(mercurio, { scaleY: GRADOS_REPOSO / GRADOS_MAXIMOS }, { scaleY: GRADOS_MINIMOS / GRADOS_MAXIMOS, ease: 'none' })
         .to(mercurio, { scaleY: 1, ease: 'none' });
 
-      // El aro de fondo de cada banda se desplaza más despacio que el contenido.
-      for (const banda of document.querySelectorAll('.banda')) {
+      // El aro de fondo de cada banda y de algunas secciones se desplaza más despacio que el contenido.
+      for (const banda of document.querySelectorAll('.banda, .seccion-masajes, .seccion-opiniones, .seccion-donde')) {
         gsap.fromTo(banda, { '--desfase': '-80px' }, {
           '--desfase': '80px',
           ease: 'none',
@@ -76,17 +78,39 @@ export function montarAnimaciones() {
         });
       }
 
+      // La ficha entra por partes: el cristal, el icono que se dibuja, el texto en cascada y las
+      // barras de tiempo que se llenan hasta los minutos de cada zona.
       for (const ficha of document.querySelectorAll('.ficha')) {
-        gsap.from(ficha, {
-          y: 40, autoAlpha: 0, duration: 0.9, ease: 'power3.out',
-          scrollTrigger: { trigger: ficha, start: 'top 85%', once: true },
-        });
+        const trazos = ficha.querySelectorAll('.ficha-icono path');
+        for (const trazo of trazos) {
+          const largo = trazo.getTotalLength();
+          gsap.set(trazo, { strokeDasharray: largo, strokeDashoffset: largo });
+        }
+        gsap.timeline({ scrollTrigger: { trigger: ficha, start: 'top 85%', once: true } })
+          .from(ficha, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out' })
+          .from(ficha.querySelector('.ficha-numero'), { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.25)
+          .to(trazos, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut', stagger: 0.08 }, 0.3)
+          .from(ficha.querySelectorAll('.ficha-paso, h3, .ficha-texto, .ficha-datos, .ficha-consejo'), {
+            y: 24, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.09,
+          }, 0.35)
+          .from(ficha.querySelectorAll('.ficha-reloj i'), { scaleX: 0, duration: 1, ease: 'power3.out', stagger: 0.25 }, 0.8);
+      }
+
+      // Los titulares de las secciones suben por líneas desde una ranura. SplitText deja el texto
+      // completo en un aria-label para que el lector de pantalla no lo lea troceado.
+      for (const titulo of document.querySelectorAll('.seccion > h2')) {
+        const partido = SplitText.create(titulo, { type: 'lines', mask: 'lines', autoSplit: true,
+          onSplit: (self) => gsap.from(self.lines, {
+            yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.08,
+            scrollTrigger: { trigger: titulo, start: 'top 88%', once: true },
+          }) });
+        divisiones.push(partido);
       }
 
       // Las secciones de abajo entran en cascada al aparecer. Solo se ocultan aquí, con JavaScript
       // ya en marcha, para que el contenido nunca desaparezca si el script falla. Se usa opacity y
       // no autoAlpha: visibility:hidden sacaría el formulario y las preguntas del orden del tabulador.
-      const piezas = '.seccion > h2, .entradilla, .tarifas-lista li, .formulario, .opiniones figure, .donde-columnas > *, details';
+      const piezas = '.seccion > .nota, .entradilla, .aviso-demo, .tarifas-lista li, .formulario, .opiniones figure, .donde-columnas > *, details';
       gsap.set(piezas, { opacity: 0, y: 30 });
       ScrollTrigger.batch(piezas, {
         start: 'top 90%',
@@ -117,6 +141,7 @@ export function montarAnimaciones() {
       agua?.destruir();
       document.querySelector('.portada').classList.remove('con-webgl');
       for (const vapor of vapores) vapor.destruir();
+      for (const division of divisiones) division.revert();
     };
   });
 
