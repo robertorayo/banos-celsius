@@ -403,12 +403,10 @@ a { color: inherit; }
   .ficha-texto { font-size: 17px; }
 }
 
-/* Cinta: dos bandas inclinadas en sentidos opuestos que se abren en V y corren en sentidos contrarios
-   entre el circuito y el resto. Va sin pausa por decisión de diseño; con movimiento reducido se queda
-   quieta. El fondo va de la neblina con la que acaba el circuito a la bruma con la que empiezan los
-   masajes, sin corte. */
+/* Cinta: dos bandas inclinadas que se cruzan y corren en sentidos contrarios entre el circuito y el
+   resto. Va sin pausa por decisión de diseño; con movimiento reducido se queda quieta. El fondo va de la
+   neblina con la que acaba el circuito a la bruma con la que empiezan los masajes, sin corte. */
 .cinta {
-  --giro-a: -3deg; --giro-b: 2.2deg;
   position: relative; overflow: clip; padding: clamp(56px, 8vw, 110px) 0;
   background: linear-gradient(var(--color-neblina), var(--color-bruma));
 }
@@ -417,20 +415,19 @@ a { color: inherit; }
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 .cinta-a {
-  z-index: 1; rotate: var(--giro-a); padding: 14px 0;
+  z-index: 1; rotate: -3deg; padding: 14px 0;
   background: var(--color-tinta); color: var(--color-neblina);
   box-shadow: 0 18px 40px -18px #231F1C99;
 }
-/* Las bandas giran sobre su centro y se acercan hacia la izquierda: en el borde de la pantalla, a 50vw
-   del centro, cada una se desplaza 50vw·tan(giro). Separarlas esa suma evita que la oscura tape el texto
-   de la terracota a cualquier ancho. */
 .cinta-b {
-  rotate: var(--giro-b); padding: 12px 0;
-  margin-top: calc(6px + 50vw * (tan(var(--giro-b)) - tan(var(--giro-a))));
+  rotate: 2.2deg; margin-top: 6px; padding: 12px 0;
   background: var(--color-terracota); color: var(--color-neblina);
 }
-.cinta-pista { display: flex; width: max-content; animation: cinta 46s linear infinite; }
-.cinta-b .cinta-pista { animation-duration: 38s; animation-direction: reverse; }
+/* Cada vuelta desplaza una frase y vuelve al principio sin que se note. Para que no asome un hueco, lo
+   que queda tras desplazar una frase (copias − 1) tiene que cubrir la banda: con estas copias, hasta
+   pantallas de unos 4K. Si cambia el número de frases en el HTML, cambia --copias. */
+.cinta-pista { --copias: 4; display: flex; width: max-content; animation: cinta 46s linear infinite; }
+.cinta-b .cinta-pista { --copias: 6; animation-duration: 38s; animation-direction: reverse; }
 .cinta-grupo {
   display: flex; align-items: center; gap: .45em; padding-right: .45em; flex: none; white-space: nowrap;
   font-family: var(--fuente-serif); font-size: clamp(40px, 6.4vw, 92px); line-height: 1.05; letter-spacing: -.02em;
@@ -454,7 +451,7 @@ a { color: inherit; }
 }
 .cinta-b .cinta-grupo i::before { border-color: var(--color-neblina); }
 .cinta-b .cinta-grupo i::after { background: var(--color-tinta); }
-@keyframes cinta { to { transform: translateX(-50%); } }
+@keyframes cinta { to { transform: translateX(calc(-100% / var(--copias))); } }
 @media (prefers-reduced-motion: reduce) { .cinta-pista { animation: none; } }
 
 /* Secciones de contenido: cada una con un color de la paleta a todo el ancho.
